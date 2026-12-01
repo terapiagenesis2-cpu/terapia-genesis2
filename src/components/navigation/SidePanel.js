@@ -15,7 +15,7 @@ const ICON_PDF      = "/images/icon_guardarPDF.png";; // iconos-05 → pdf
 const ICON_RAMIF    = "/images/icon_ramificar.png";; // iconos-06 → ramificar
 // Corrección usa tu asset local existente
 const ICON_CORRECCION = "/images/simbolos/correccion2.png";
-const ICON_CAJA = "/images/simbolos/guardado.png"; // provisorio (carpeta): reemplazar por el ícono propio de la Caja mágica
+const ICON_CAJA = "/images/icon_caja_magica.png"; // cofre con estrellas
 
 // ─────────────────────────────────────────────────────────────
 // TABS

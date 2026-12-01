@@ -219,7 +219,13 @@ const createAndSendPDF = async (historial, apartado = null) => {
         const cfg = APARTADOS[apartado];
         const colorApartado = rgb(...cfg.color);
 
-        currentPage.drawText(limpiarTexto(cfg.titulo, font), { x: 22, y, size: 22, color: colorApartado });
+        // título en una línea: 22 como las fuentes, o más chico si no entra (ej. CONEXIÓN CON EL DINERO Y DESBLOQUEO ECONÓMICO)
+        const titulo = limpiarTexto(cfg.titulo, font);
+        const anchoDisponible = currentPage.getSize().width - 44; // margen de 22 a cada lado
+        let tamTitulo = 22;
+        while (tamTitulo > 14 && font.widthOfTextAtSize(titulo, tamTitulo) > anchoDisponible) tamTitulo--;
+        if (tamTitulo < 22) tamTitulo -= 2; // si hubo que achicarlo, un poco más para que no quede pegado al margen
+        currentPage.drawText(titulo, { x: 22, y, size: tamTitulo, color: colorApartado });
         y -= LINE;
         prevBloque = 'fuente';
 
@@ -230,7 +236,7 @@ const createAndSendPDF = async (historial, apartado = null) => {
                 if (grupo.encabezado && grupo.encabezado !== encabezadoAnterior) {
                     // el encabezado nunca queda solo al pie: reserva lugar para el punto (título + 2 renglones)
                     iniciarBloque('heading', LINE + 4 + GAP.title + TITLE_TO_TEXT + LINE * 2);
-                    currentPage.drawText(limpiarTexto(grupo.encabezado, fontBold), { x: 22, y, size: 16, color: colorApartado, font: fontBold });
+                    currentPage.drawText(limpiarTexto(grupo.encabezado, fontBold), { x: 22, y, size: 18, color: colorApartado, font: fontBold });
                     siguienteRenglon();
                     encabezadoAnterior = grupo.encabezado;
                 }
@@ -444,13 +450,13 @@ const textPetalo = async (petalo, currentPage, y, pdfDoc, maxWidth, font, fontBo
                 currentPage.drawText(line, { x: 22, y, size: 12, color: rgb(0.35, 0.35, 0.35), font: fontBold });
                 siguienteRenglon();
             }
-            parrafos.forEach((lineas, i) => {
+            for (const [i, lineas] of parrafos.entries()) {
                 siguienteRenglon(i === 0 ? 4 : 6); // aire antes del texto y entre párrafos
                 for (const line of lineas) {
                     currentPage.drawText(line, { x: 22, y, size: 12, color: rgb(0, 0, 0), font });
                     siguienteRenglon();
                 }
-            });
+            }
             prevBloque = 'text';
         }
         return { y, currentPage };
