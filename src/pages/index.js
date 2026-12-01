@@ -3,7 +3,8 @@ import { Helmet } from "react-helmet";
 import { Link } from "gatsby";
 import LoginCheck from "../components/login/LoginCheck";
 import styled, { createGlobalStyle } from "styled-components";
-import bg from "../../static/images/portada.webp";
+// fondo propio de "Elegí tu nivel espiritual" (portada.webp lo sigue usando la intro del Nivel I)
+import bg from "../../static/images/fondo-seleccion.webp";
 import logo from "../images/logo.png";
 import card1Bn from "../../static/images/card-nivel1-bn.png";
 import card1Color from "../../static/images/card-nivel1.png";

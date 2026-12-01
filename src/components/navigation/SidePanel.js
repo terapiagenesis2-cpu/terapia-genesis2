@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import styled, { keyframes, css } from 'styled-components';
+import { APARTADOS, usarIconoRespaldo } from '../apis/apartados';
 
 // ─────────────────────────────────────────────────────────────
 // ASSETS — URLs de Figma (válidas 7 días). Reemplazá por tus
@@ -14,6 +15,7 @@ const ICON_PDF      = "/images/icon_guardarPDF.png";; // iconos-05 → pdf
 const ICON_RAMIF    = "/images/icon_ramificar.png";; // iconos-06 → ramificar
 // Corrección usa tu asset local existente
 const ICON_CORRECCION = "/images/simbolos/correccion2.png";
+const ICON_CAJA = "/images/simbolos/guardado.png"; // provisorio (carpeta): reemplazar por el ícono propio de la Caja mágica
 
 // ─────────────────────────────────────────────────────────────
 // TABS
@@ -31,6 +33,10 @@ const ITEMS = [
   { key: 'pdf',        label: 'Guardar como PDF',   icon: ICON_PDF,        tab: 'Acciones' },
   { key: 'ramificar',  label: 'Ramificar',           icon: ICON_RAMIF,      tab: 'Acciones' },
   { key: 'correccion', label: 'Trabajando Legado',   icon: ICON_CORRECCION, tab: 'Acciones' },
+  { key: 'caja',       label: 'Caja mágica',         icon: ICON_CAJA,       tab: 'Acciones' }, // la del Quantum actual
+  // Apartados con PDF propio (Fertilidad, Dinero): activan/desactivan el modo (ver ApartadoContext).
+  // Nombre y logo salen de src/components/apis/apartados.js
+  ...Object.entries(APARTADOS).map(([key, a]) => ({ key, label: a.etiquetaPanel, icon: a.icono, tab: 'Terapias', apartado: true })),
 ];
 
 // ─────────────────────────────────────────────────────────────
@@ -77,6 +83,9 @@ const SidePanel = ({
   onLegado,
   onCorreccion,
   onTerapias,
+  modoApartado,
+  onApartado,
+  onCajaMagica,
 }) => {
   const [activeTab, setActiveTab] = useState('Acciones');
 
@@ -88,6 +97,7 @@ const SidePanel = ({
     pdf:        onPDF,
     ramificar:  onRamificar,
     correccion: onCorreccion,
+    caja:       onCajaMagica,
   };
 
   const handleTabClick = (tab) => {
@@ -135,18 +145,23 @@ const SidePanel = ({
           {visibleItems.map(item => {
             const isRamifBtn  = item.key === 'ramificar';
             const isCorrecBtn = item.key === 'correccion';
-            const isActive    = (isRamifBtn && isRamificando) || (isCorrecBtn && isCorreccion);
+            const isActive    = (isRamifBtn && isRamificando) || (isCorrecBtn && isCorreccion)
+                                || (item.apartado && modoApartado === item.key);
             return (
               <Item
                 key={item.key}
                 onClick={() => {
+                  if (item.apartado) {
+                    if (onApartado) onApartado(item.key);
+                    return;
+                  }
                   const handler = handlerMap[item.key];
                   if (handler) handler();
                 }}
                 $active={isActive}
               >
                 <IconWrap>
-                  <img src={item.icon} alt={item.label} />
+                  <img src={item.icon} alt={item.label} onError={item.apartado ? usarIconoRespaldo : undefined} />
                 </IconWrap>
                 <ItemLabel $active={isActive}>
                   {item.label}
@@ -155,10 +170,6 @@ const SidePanel = ({
               </Item>
             );
           })}
-
-          {activeTab === 'Terapias' && (
-            <EmptyMsg>Sin terapias disponibles</EmptyMsg>
-          )}
         </ItemList>
 
       </Panel>
@@ -339,11 +350,4 @@ const ActiveDot = styled.span`
   border-radius: 50%;
   background: #00FFB2;
   box-shadow: 0 0 8px #00FFB2;
-`;
-
-const EmptyMsg = styled.li`
-  padding: 32px 28px;
-  color: rgba(255,255,255,0.3);
-  font-family: 'Inter', sans-serif;
-  font-size: 14px;
 `;

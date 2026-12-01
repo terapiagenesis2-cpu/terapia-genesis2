@@ -6,15 +6,21 @@ import { navigate } from "gatsby";
 import { Alert, TextField, ThemeProvider, createTheme } from "@mui/material";
 import LoginCheck from "../login/LoginCheck";
 import { Background } from "../Commons";
-import historySave from "../navigation/History";
+import historySave, { guardarTextoEnHistorial } from "../navigation/History";
+import { useApartado } from "../../context/ApartadoContext";
+import { APARTADOS } from "../apis/apartados";
 
 const createdPages = require('../../../../createdPages.json');
 
 const PetalosTemplate = ({ pageContext }) => {
     const [isTextFieldFocused, setIsTextFieldFocused] = useState(false);
-    const { linkName, title, image, iconCenter, subPetalos, noNumber, titlePage, tipo } = pageContext
+    const { linkName, title, image, iconCenter, noNumber, titlePage, tipo, apartado } = pageContext
+    // la Caja mágica de cada Quantum no es una opción de la rueda: se abre desde el panel lateral
+    const subPetalos = pageContext.subPetalos.filter(p => !p.cajaMagica);
+    const linksCaja = pageContext.subPetalos.filter(p => p.cajaMagica).map(p => `circulo-base/${p.linkName}`);
     const [showAlert, setShowAlert] = useState(false);
     const [input, setInput] = useState(0);
+    const { modo: modoApartado } = useApartado();
     const imagePath = "/images/" + image + ".webp";
     const handleChange = (event) => {
         setInput(event.target.value);
@@ -47,6 +53,12 @@ const PetalosTemplate = ({ pageContext }) => {
 
     const ln = (linkName || "").replace(/\/+$/, "");
     const petaloRaiz = linkName.split("/")[0];
+    // los apartados usan su propia esfera central: la de interferencias con el anillo en los colores de su fondo
+    // (static/genesis-assets/center_fertilidad.svg / center_dinero.svg)
+    const esferaCentral = apartado || petaloRaiz;
+    // ruedas numeradas desde 0 (Arcanos Mayores: 0 El Loco … 21 El Mundo) dicen "Del 0 al 21" en vez de "22 opciones"
+    const ultimoNumero = (subPetalos[subPetalos.length - 1].linkName || "").split("/").pop();
+    const subtitulo = subPetalos[0].linkName.endsWith("/0") ? `Del 0 al ${ultimoNumero}` : `${subPetalos.length} opciones`;
     const hasFieldText = ln === "petalo-3/3" || ln.startsWith("petalo-3/3/");
     const esCirculoBase = linkName === "circulo-base";
     
@@ -86,14 +98,8 @@ const PetalosTemplate = ({ pageContext }) => {
                                     id={`emocion-${linkName}`} // 🔹 ID único por pétalo
                                     variant="filled"
                                     margin="normal"
-                                    onChange={(e) => {
-                                        let history = localStorage.getItem("history");
-                                        history = history ? JSON.parse(history) : [];
-                                        const lastLink = history[history.length - 1] || "";
-                                        const lastEmotionLink = lastLink.split(":")[0];
-                                        history[history.length - 1] = lastEmotionLink + ":" + e.target.value;
-                                        localStorage.setItem("history", JSON.stringify(history));
-                                    }}
+                                    // se guarda en el último link (la opción A/B/C elegida), sin pisar Legado / Ramificar
+                                    onChange={(e) => guardarTextoEnHistorial(e.target.value)}
                                     onFocus={() => setIsTextFieldFocused(true)}
                                     onBlur={() => setIsTextFieldFocused(false)}
                                     sx={{
@@ -114,15 +120,17 @@ const PetalosTemplate = ({ pageContext }) => {
                     <Buttons
                         //Le paso el titulo y el icono del centro para que se muestre en el centro
                         bigButtonTitle={title}
-                        centerIcon={`/genesis-assets/icon_${iconCenter}.svg`}
-                        centerSphere={`/genesis-assets/center_${petaloRaiz}.svg`}
-                        subtitle={`${subPetalos.length} opciones`}
+                        centerIcon={apartado ? APARTADOS[apartado].icono : `/genesis-assets/icon_${iconCenter}.svg`}
+                        centerSphere={`/genesis-assets/center_${esferaCentral}.svg`}
+                        subtitle={subtitulo}
                         circuloBase={esCirculoBase}
                         petalos={subPetalos}
                         noNumber={noNumber}
                         flashColor="#FFFFFF"
                         glowColor="#FFFFFF"
                         softGlow
+                        enApartado={!!apartado}
+                        sinBotonesVolver={tipo === "interferencia"} // interferencias: antes de círculo base
                         onClick={(number) => {
                             const numberFinal = (input ? ((input * 10) + number) : number);
 
@@ -130,21 +138,23 @@ const PetalosTemplate = ({ pageContext }) => {
                             setTimeout(() => {
                                 setInput((prevInput) => {
                                     const newLink =
-                                        pageContext.tipo === "interferencia"
+                                        tipo === "interferencia"
                                             ? `interferencias/${numberFinal}`          // ✅ directo
-                                            : `circulo-base/${linkName}/${numberFinal}`; // lógica original intacta
+                                            : apartado
+                                                ? `${linkName}/${numberFinal}`         // fertilidad / dinero: ruta directa
+                                                : `circulo-base/${linkName}/${numberFinal}`; // lógica original intacta
 
-                                    if (!createdPages.includes(newLink)) {
+                                    if (!createdPages.includes(newLink) || linksCaja.includes(newLink)) {
                                         setShowAlert(true);
                                         setTimeout(() => setShowAlert(false), 2000);
                                         return 0;
                                     } else if (numberFinal === prevInput) {
-                                        const finalPath = pageContext.tipo === "interferencia"
-                                            ? "/interferencias/" + numberFinal
-                                            : "/circulo-base/" + linkName + "/" + numberFinal;
+                                        const finalPath = "/" + newLink;
 
-                                        if (pageContext.tipo !== "interferencia") {
-                                            historySave(finalPath);  // ✅ solo guarda si NO es interferencia
+                                        // ✅ no guarda interferencias; los apartados solo si su modo está activo
+                                        // (fuera de sus marcadores no pertenecen a ningún PDF)
+                                        if (tipo !== "interferencia" && (!apartado || modoApartado === apartado)) {
+                                            historySave(finalPath);
                                         }
 
                                         navigate(finalPath);

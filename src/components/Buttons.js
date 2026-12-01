@@ -2,11 +2,14 @@ import styled, { keyframes, css } from 'styled-components';
 import { navigate } from "gatsby";
 import { useEffect, useState } from "react";
 import { useLocation } from "@reach/router";
-import createAndSendPDF from "./apis/pdf-email";
 import { Alert } from "@mui/material";
 import { useRamificacion } from "../context/RamificacionContext";
 import { useCorreccion } from "../context/LegadoContext";
+import { useApartado, ApartadoAviso } from "../context/ApartadoContext";
 import SidePanel from "./navigation/SidePanel";
+import { BotonesVolver } from "./navigation/Btn-quantum";
+import historySave, { borrarUltimo, estaRamificando, estaEnLegado, cajaMagicaDe } from "./navigation/History";
+import { usarIconoRespaldo } from "./apis/apartados";
 import { NavigationPill } from "./navigation/NavigationButtons";
 
 // ─────────────────────────────────────────────────────────────
@@ -146,7 +149,7 @@ const centerRingPulse = keyframes`
 // ─────────────────────────────────────────────────────────────
 // ESFERA PÉTALO
 // ─────────────────────────────────────────────────────────────
-const PetaloSphere = ({ colorBorder, size = 138, label, onClick, isNumber, numberText, isSmallText, flashColor, glowColor, softGlow }) => {
+const PetaloSphere = ({ colorBorder, size = 138, label, onClick, isNumber, numberText, isSmallText, flashColor, glowColor, softGlow, textoGrande }) => {
   const color = isNumber ? getColorFromNumber(numberText) : getColorFromBorder(colorBorder);
   const sphereSrc = isNumber ? SPHERE_NUM[numberText] : SPHERE_PETALO[colorBorder];
   const iconSrc = !isNumber && !isSmallText ? SPHERE_ICON[colorBorder] : null;
@@ -169,7 +172,7 @@ const PetaloSphere = ({ colorBorder, size = 138, label, onClick, isNumber, numbe
         }} />
       )}
       {isNumber && <PetaloText>{numberText}</PetaloText>}
-      {isSmallText && <PetaloText $small $large={numberText.length === 1} $color={color}> {numberText} </PetaloText>}
+      {isSmallText && <PetaloText $small $large={numberText.length === 1} $grande={textoGrande} $largo={numberText.length > 10} $color={color}> {numberText} </PetaloText>}
       {!isNumber && !isSmallText && label && <PetaloInnerLabel>{label}</PetaloInnerLabel>}
     </PetaloOuter>
   );
@@ -178,7 +181,8 @@ const PetaloSphere = ({ colorBorder, size = 138, label, onClick, isNumber, numbe
 // ─────────────────────────────────────────────────────────────
 // ESFERA CENTRAL
 // ─────────────────────────────────────────────────────────────
-const CenterSphere = ({ size = 250, onClick, title, centerIcon, centerSphere, subtitle, circuloBase }) => (
+// logoApartado: el ícono es el logo de Fertilidad / Dinero (sin deformar y con respaldo si todavía no se subió)
+const CenterSphere = ({ size = 250, onClick, title, centerIcon, centerSphere, subtitle, circuloBase, logoApartado }) => (
   <CenterOuter onClick={onClick} $circuloBase={circuloBase}>
     <CenterWrap $size={size}>
       <CenterHalo $size={size} />
@@ -198,7 +202,7 @@ const CenterSphere = ({ size = 250, onClick, title, centerIcon, centerSphere, su
         pointerEvents: "none", zIndex: 3,
       }} />
       <CenterInner>
-        <HomeIcon src={centerIcon} alt="center" />
+        <HomeIcon src={centerIcon} alt="center" $logo={logoApartado} onError={logoApartado ? usarIconoRespaldo : undefined} />
         <CenterLabel>{title}</CenterLabel>
         {subtitle && <CenterSubtitle>{subtitle}</CenterSubtitle>}
       </CenterInner>
@@ -209,17 +213,23 @@ const CenterSphere = ({ size = 250, onClick, title, centerIcon, centerSphere, su
 // ─────────────────────────────────────────────────────────────
 // COMPONENTE PRINCIPAL
 // ─────────────────────────────────────────────────────────────
-const Buttons = ({ petalos, bigButtonTitle, centerIcon, centerSphere, circuloBase, onClick, noNumber, subtitle, flashColor, glowColor, softGlow }) => {
+// enApartado: rueda de Fertilidad / Dinero -> letra más grande en las esferas, logo en el centro y Quantum Raíz abajo
+// sinBotonesVolver: no muestra la caja de abajo a la izquierda (ruedas de interferencias)
+const Buttons = ({ petalos, bigButtonTitle, centerIcon, centerSphere, circuloBase, onClick, noNumber, subtitle, flashColor, glowColor, softGlow, enApartado = false, sinBotonesVolver = false }) => {
   const [showAlertRamificar, setShowAlertRamificar] = useState(false);
   const [showAlertBorrar, setShowAlertBorrar] = useState(false);
   const [showAlertCorreccion, setShowAlertCorreccion] = useState(false);
   const [flashingIndex, setFlashingIndex] = useState(null);
   const { isRamificando, setIsRamificando } = useRamificacion();
   const { isCorreccion, setIsCorreccion } = useCorreccion();
+  const { modo: modoApartado, alternarApartado, sincronizar: sincronizarApartado, descargarPDF, mostrarAviso } = useApartado();
   const location = useLocation();
 
   // Estado del panel lateral (reemplaza el antiguo open del menú flotante)
   const [panelOpen, setPanelOpen] = useState(false);
+
+  // el modo Fertilidad / Dinero se lee del historial (puede haber cambiado en otra página o al empezar sesión nueva)
+  useEffect(() => { sincronizarApartado(); }, [sincronizarApartado]);
 
   // Corrección solo visible en estas rutas (igual que LegadoButton)
   const mostrarCorreccion = [
@@ -241,7 +251,8 @@ const Buttons = ({ petalos, bigButtonTitle, centerIcon, centerSphere, circuloBas
     setTimeout(() => setShowAlertRamificar(false), 4000);
 
     const ramificarCount = history.filter(item => item === "ramificar").length;
-    if (ramificarCount % 2 === 0 && history[history.length - 2]?.title !== "ramificar") {
+    // abrir: se inserta 2-3 pasos atrás; con menos de 2 pasos (ej. recién activada una terapia) se agrega al final
+    if (ramificarCount % 2 === 0 && history.length >= 2) {
       const linkPetaloDosAtras = history[history.length - 2]
         .replace('/circulo-base/', '').replace(/^\//, '');
       const petaloDosAtras = findPetalo(petalos, linkPetaloDosAtras.split(':')[0] || linkPetaloDosAtras);
@@ -256,24 +267,37 @@ const Buttons = ({ petalos, bigButtonTitle, centerIcon, centerSphere, circuloBas
     localStorage.setItem("history", JSON.stringify(history));
   };
 
+  // borra el último recorrido completo (o deshace el último botón) y actualiza los carteles según lo que quedó
   const handleBorrar = () => {
-    let history = localStorage.getItem("history");
-    if (!history) history = [];
-    else history = JSON.parse(history);
-    history.pop();
+    const history = borrarUltimo();
     setShowAlertBorrar(true);
     setTimeout(() => setShowAlertBorrar(false), 4000);
-    localStorage.setItem("history", JSON.stringify(history));
+    setIsRamificando(estaRamificando(history));
+    setIsCorreccion(estaEnLegado(history));
+    sincronizarApartado();
   };
 
-  const handlePDF = () => createAndSendPDF().then(() => console.log("PDF CREADO CORRECTAMENTE"));
+  const handlePDF = () => descargarPDF().then(() => console.log("PDF CREADO CORRECTAMENTE"));
   const irAOracionesSinBorrar = () => navigate("/intro-text5D");
   const iniciarSesionNueva = () => {
     localStorage.removeItem("paciente");
     localStorage.removeItem("dob");
     localStorage.removeItem("problems");
     localStorage.setItem("history", JSON.stringify([]));
+    sincronizarApartado();
     navigate("/intro-text5D");
+  };
+  const handleApartado = (key) => {
+    setPanelOpen(false);
+    alternarApartado(key);
+  };
+  // Caja mágica (panel): abre la del Quantum de esta pantalla; fuera de un Quantum avisa
+  const handleCajaMagica = () => {
+    setPanelOpen(false);
+    const link = cajaMagicaDe(location.pathname);
+    if (!link) return mostrarAviso("Entrá a un Quantum para usar la Caja mágica", 3500, "info");
+    historySave(link);
+    navigate(link);
   };
   const volverAlLegado = () => navigate("/circulo-base/petalo-3/3/");
   const handleCorreccion = () => {
@@ -302,7 +326,7 @@ const Buttons = ({ petalos, bigButtonTitle, centerIcon, centerSphere, circuloBas
         else history = JSON.parse(history);
 
         if (event.key === 'Control')
-          createAndSendPDF().then(() => console.log("PDF CREADO CORRECTAMENTE"));
+          descargarPDF().then(() => console.log("PDF CREADO CORRECTAMENTE"));
         else if (event.key === 'c' || event.key === 'C') {
           setIsCorreccion(prev => !prev);
           setShowAlertCorreccion(true);
@@ -349,6 +373,7 @@ const Buttons = ({ petalos, bigButtonTitle, centerIcon, centerSphere, circuloBas
         {showAlertBorrar && <ContainerAlert><Alert severity="success">Punto borrado de la sesion</Alert></ContainerAlert>}
         {isCorreccion && <ContainerAlert><Alert severity="info">Trabajando Legado</Alert></ContainerAlert>}
         {showAlertCorreccion && <ContainerAlert><Alert severity="success">{isCorreccion ? "Trabajando Legado" : "Fin del trabajo de Legado"}</Alert></ContainerAlert>}
+        <ApartadoAviso />
 
         {/* Escala el círculo según la altura de la pantalla (ver OrbitScale) */}
         <OrbitScale>
@@ -362,6 +387,7 @@ const Buttons = ({ petalos, bigButtonTitle, centerIcon, centerSphere, circuloBas
             title={bigButtonTitle}
             centerIcon={centerIcon}
             centerSphere={centerSphere}
+            logoApartado={enApartado}
             subtitle={subtitle}
             circuloBase={circuloBase}
           />
@@ -413,7 +439,8 @@ const Buttons = ({ petalos, bigButtonTitle, centerIcon, centerSphere, circuloBas
                   colorBorder={petalo.colorBorder}
                   size={SPHERE_SIZE_NUM}
                   isSmallText
-                  numberText={petalo.title}
+                  textoGrande={enApartado}
+                  numberText={petalo.label || petalo.title}
                   onClick={() => handlePetaloClick(petalo.index + 1)}
                   flashColor={flashingIndex === petalo.index + 1 ? flashColor : null}
                   glowColor={glowColor}
@@ -433,6 +460,10 @@ const Buttons = ({ petalos, bigButtonTitle, centerIcon, centerSphere, circuloBas
         <NavigationPill />
       </NavBar>
 
+      {/* ── ABAJO A LA IZQUIERDA: Quantum Raíz + esfera del apartado activo ── */}
+      {/* circuloBase: esta pantalla es Quantum Raíz, su botón no hace falta */}
+      {!sinBotonesVolver && <BotonesVolver conQuantum={enApartado} enApartado={enApartado} enQuantumRaiz={circuloBase} />}
+
       {/* ── PANEL LATERAL ── */}
       <SidePanel
         isOpen={panelOpen}
@@ -447,6 +478,9 @@ const Buttons = ({ petalos, bigButtonTitle, centerIcon, centerSphere, circuloBas
         onInicio={iniciarSesionNueva}
         onLegado={volverAlLegado}
         onCorreccion={handleCorreccion}
+        modoApartado={modoApartado}
+        onApartado={handleApartado}
+        onCajaMagica={handleCajaMagica}
       />
 
     </PageContainer>
@@ -565,7 +599,7 @@ const CenterInner = styled.div`
 const HomeIcon = styled.img`
   width: 68px;
   height: 58px;
-  object-fit: fill;
+  object-fit: ${({ $logo }) => ($logo ? 'contain' : 'fill')}; /* el logo de un apartado no se deforma */
   filter: brightness(0) invert(1);
   opacity: 0.95;
   margin-bottom: 4px;
@@ -744,18 +778,19 @@ const PetaloText = styled.span`
   font-family: ${({ $small }) =>
     $small ? "'Inter', sans-serif" : "'Roboto', Arial, sans-serif"};
 
-  font-size: ${({ $small, $large }) =>
-    !$small ? '42px' : $large ? '30px' : '9px'};
+  /* $grande (Fertilidad / Dinero): palabras legibles; $largo baja un poco para que entren en la esfera */
+  font-size: ${({ $small, $large, $grande, $largo }) =>
+    !$small ? '42px' : $large ? '30px' : $grande ? ($largo ? '13px' : '15px') : '9px'};
 
   font-weight: ${({ $small }) => $small ? '700' : '300'};
   text-align: center;
-  line-height: 1;
+  line-height: ${({ $grande }) => $grande ? 1.15 : 1};
   text-shadow: 0 2px 5px rgba(0,0,0,0.8);
   user-select: none;
 
   @media (max-width: 540px) {
-    font-size: ${({ $small, $large }) =>
-      !$small ? '30px' : $large ? '24px' : '8px'};
+    font-size: ${({ $small, $large, $grande, $largo }) =>
+      !$small ? '30px' : $large ? '24px' : $grande ? ($largo ? '11px' : '12px') : '8px'};
   }
 `;
 

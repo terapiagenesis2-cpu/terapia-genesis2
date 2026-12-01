@@ -3,6 +3,7 @@ import React from 'react';
 import {FirebaseProvider} from "./src/components/FirebaseContext";
 import { RamificacionProvider } from "./src/context/RamificacionContext";
 import { CorreccionProvider } from "./src/context/LegadoContext";
+import { ApartadoProvider } from "./src/context/ApartadoContext";
 
 
 export const wrapRootElement = ({ element }) => {
@@ -10,7 +11,9 @@ export const wrapRootElement = ({ element }) => {
       <FirebaseProvider>
         <RamificacionProvider>
          <CorreccionProvider>
-          {element}
+          <ApartadoProvider>
+           {element}
+          </ApartadoProvider>
         </CorreccionProvider>
        </RamificacionProvider>
     </FirebaseProvider>

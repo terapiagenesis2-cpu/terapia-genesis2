@@ -1,7 +1,12 @@
 import 'firebase/auth';
 import { petalos } from "../../../static/data";
+import { fertilidad } from "../../../static/data-fertilidad";
+import { dinero } from "../../../static/data-dinero";
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import watermarkImg from "../../../static/images/LOGO GENESIS_OSCURO..png";
+import { APARTADOS, apartadoDelLink, crearRepartidorDeRamas, leerHistorial, separarHistorial, tieneContenidoCirculoBase } from "./apartados";
+
+const DATOS_APARTADO = { fertilidad, dinero };
 
 // ── ESPACIADO DEL PDF ──────────────────────────────────────────────
 // `y` siempre apunta a la línea base del PRÓXIMO renglón (último renglón - LINE).
@@ -56,7 +61,8 @@ const altoParrafo = (renglones, salto = 0) => renglones ? salto + LINE * (Math.m
 // si debajo hay pétalos con imagen (reiki, arcanos), el título necesita lugar también para la primera imagen
 const tieneImagen = (petalo) => !!petalo.imageBody || (petalo.subPetalos || []).some(tieneImagen);
 
-const createAndSendPDF = async () => {
+// historial: los links que van a este PDF. apartado: null = PDF normal (círculo base), o "fertilidad" / "dinero".
+const createAndSendPDF = async (historial, apartado = null) => {
     const existingPdfBytes = await loadPDF();
     const pdfDoc = await PDFDocument.load(existingPdfBytes);
     const page = pdfDoc.getPage(0);
@@ -153,172 +159,155 @@ const createAndSendPDF = async () => {
         if (y < BOTTOM_Y) nuevaPagina();
     };
 
-    const { petalosArray, ramifiArray } = getListOfPetalos();
-
-    console.log(petalosArray);
-    console.log(ramifiArray);
-
-    for (const petalo of petalosArray) {
-        console.log(petalo)
-        //FUENTES: cada una (petalo-1 a petalo-7) empieza en una página nueva, con su título en color y su texto debajo
-        if (/^petalo-[1-7]$/.test(petalo.linkName)) {
-
-            if (y !== TOP_Y) nuevaPagina();
-
-            currentPage.drawText(limpiarTexto(petalo.title, font), {
-                x: 22,
-                y: y,
-                size: 22,
-                color: getColorOfFont(petalo.linkName),
-            });
-            y -= LINE;
-            prevBloque = 'fuente';
-
-            if (petalo.text) {
-                iniciarBloque('text');
-                for (const line of wrapText(petalo.text, maxWidth, font, 12).split('\n')) {
-                    currentPage.drawText(line, { x: 22, y, size: 12, color: rgb(0, 0, 0), font });
-                    siguienteRenglon();
-                }
-                prevBloque = 'text';
-            }
-        } else {
-            const result = await textPetalo(petalo, currentPage, y, pdfDoc, maxWidth, font, fontBold, addWatermarkedPage);
-            y = result.y;
-            currentPage = result.currentPage
-
-            //VIDAS PASADAS DEFAULT TEXT
-            if (petalo.title === "BLOQUEO EN LA ACTUALIDAD") {
-                const index = petalosArray.indexOf(petalo);
-                const lastBloqueoIndex = petalosArray.reduceRight((acc, item, index) => {
-                    return item.title === "BLOQUEO EN LA ACTUALIDAD" && acc === -1 ? index : acc;
-                }, -1);
-
-                if (index === lastBloqueoIndex) {
-                    console.log("PUSO TEXTO")
-                    const defaultText = "Mediante la transmutación de Registros Akáshicos liberamos el bloqueo detectado en la actualidad, así de este modo incorporarlo en diferentes ámbitos de nuestra vida";
-                    const wrappedDefaultText = wrapText(defaultText, maxWidth, font, 12);
-                    const lines = wrappedDefaultText.split("\n");
-
-                    iniciarBloque('item', altoParrafo(lines.length));
-                    for (const line of lines) {
-                        currentPage.drawText(line, {
-                            x: 22,
-                            y: y,
-                            size: 12,
-                            color: rgb(0.6, 0, 0.6), // Color violeta más intenso
-                        });
-                        siguienteRenglon();
-                    }
-                }
-            }
+    // Texto fijo de vidas pasadas: va debajo del último "BLOQUEO EN LA ACTUALIDAD" de la lista
+    const dibujarTextoBloqueo = (petalo, petalosArray) => {
+        if (petalo.title !== "BLOQUEO EN LA ACTUALIDAD") return;
+        const lastBloqueoIndex = petalosArray.reduceRight((acc, item, index) =>
+            item.title === "BLOQUEO EN LA ACTUALIDAD" && acc === -1 ? index : acc, -1);
+        if (petalosArray.indexOf(petalo) !== lastBloqueoIndex) return;
+        const defaultText = "Mediante la transmutación de Registros Akáshicos liberamos el bloqueo detectado en la actualidad, así de este modo incorporarlo en diferentes ámbitos de nuestra vida";
+        const lines = wrapText(defaultText, maxWidth, font, 12).split("\n");
+        iniciarBloque('item', altoParrafo(lines.length));
+        for (const line of lines) {
+            currentPage.drawText(line, { x: 22, y, size: 12, color: rgb(0.6, 0, 0.6) }); // violeta
+            siguienteRenglon();
         }
-    }
+    };
 
-    if (y !== TOP_Y) nuevaPagina();
+    const dibujarPetalo = async (petalo) => {
+        const result = await textPetalo(petalo, currentPage, y, pdfDoc, maxWidth, font, fontBold, addWatermarkedPage);
+        y = result.y;
+        currentPage = result.currentPage;
+    };
 
-    currentPage.drawText("Ramificaciones", {
-        x: 22,
-        y: y,
-        size: 16,
-        color: rgb(0.865, 0, 1),
-    });
+    const dibujarLinea = (desde, hasta) => currentPage.drawLine({ start: desde, end: hasta, thickness: 2, color: rgb(0, 0, 0) });
 
-    y = y - 20
-
-    const subTitleRami = "Aquí se verán reflejados los puntos trabajados y profundizados para lograr desbloquear la corrección seleccionada";
-    wrapText(subTitleRami, maxWidth, font, 12).split('\n').forEach(line => {
-        currentPage.drawText(line, {
-            x: 22,
-            y: y,
-            size: 12,
-            color: rgb(0.865, 0, 1),
-        });
-        y = y - LINE;
-    });
-
-    prevBloque = 'fuente'; // mismo espacio que debajo del título de una fuente
-
-    for (const petalo of ramifiArray) {
-        if (petalo.title === "RAMIFICAROPEN" || petalo.title === "RAMIFICARCLOSE") {
+    // ── RAMIFICACIONES: flecha "Aqui se profundizo..." + pétalos de cada rama.
+    // Se usa al final del PDF normal y debajo de cada punto de un apartado.
+    const dibujarRamificaciones = async (ramifiArray, petalosArray) => {
+        for (const petalo of ramifiArray) {
+            if (petalo.title !== "RAMIFICAROPEN" && petalo.title !== "RAMIFICARCLOSE") {
+                await dibujarPetalo(petalo);
+                dibujarTextoBloqueo(petalo, petalosArray);
+                continue;
+            }
 
             if (petalo.title === "RAMIFICAROPEN") {
                 iniciarBloque('mark', 40); // flecha + texto juntos en la misma página
-                const startX = 50;
-                const startY = y + 12;
-                const endX = 50;
-                const endY = y - 22;
+                const x = 50;
+                const arriba = y + 12;
+                const punta = y - 22;
+                const flecha = { largo: 10, ancho: 8 };
 
-                currentPage.drawLine({
-                    start: { x: startX, y: startY },
-                    end: { x: endX, y: endY },
-                    thickness: 2,
-                    color: rgb(0, 0, 0),
-                });
-
-                const arrowHeadLength = 10;
-                const arrowHeadWidth = 8;
-
-                currentPage.drawLine({
-                    start: { x: endX, y: endY },
-                    end: { x: endX - arrowHeadWidth, y: endY + arrowHeadLength },
-                    thickness: 2,
-                    color: rgb(0, 0, 0),
-                });
-
-                currentPage.drawLine({
-                    start: { x: endX, y: endY },
-                    end: { x: endX + arrowHeadWidth, y: endY + arrowHeadLength },
-                    thickness: 2,
-                    color: rgb(0, 0, 0),
-                });
-
+                dibujarLinea({ x, y: arriba }, { x, y: punta });
+                dibujarLinea({ x, y: punta }, { x: x - flecha.ancho, y: punta + flecha.largo });
+                dibujarLinea({ x, y: punta }, { x: x + flecha.ancho, y: punta + flecha.largo });
                 y = y - 40;
             } else {
                 iniciarBloque('mark');
             }
 
-            let texto = petalo.title === "RAMIFICAROPEN" ? "Aqui se profundizo el siguiente punto" : "Hasta aquí se profundizo el punto seleccionado"
-            currentPage.drawText(texto, {
-                x: 22,
-                y: y,
-                size: 14,
-                color: rgb(1, 0, 0),
-            });
+            const texto = petalo.title === "RAMIFICAROPEN" ? "Aqui se profundizo el siguiente punto" : "Hasta aquí se profundizo el punto seleccionado";
+            currentPage.drawText(texto, { x: 22, y, size: 14, color: rgb(1, 0, 0) });
             siguienteRenglon();
-
         }
-        else {
-            const result = await textPetalo(petalo, currentPage, y, pdfDoc, maxWidth, font,fontBold, addWatermarkedPage);
-            y = result.y;
-            currentPage = result.currentPage
+    };
 
-            if (petalo.title === "BLOQUEO EN LA ACTUALIDAD") {
-                const index = petalosArray.indexOf(petalo);
-                const lastBloqueoIndex = petalosArray.reduceRight((acc, item, index) => {
-                    return item.title === "BLOQUEO EN LA ACTUALIDAD" && acc === -1 ? index : acc;
-                }, -1);
+    // ── PDF DE UN APARTADO (Fertilidad / Dinero): título del apartado, sus puntos en orden y,
+    // debajo de cada punto, lo trabajado de círculo base (con legado y ramificaciones).
+    const dibujarApartado = async () => {
+        const cfg = APARTADOS[apartado];
+        const colorApartado = rgb(...cfg.color);
 
-                if (index === lastBloqueoIndex) {
-                    console.log("PUSO TEXTO")
-                    const defaultText = "Mediante la transmutación de Registros Akáshicos liberamos el bloqueo detectado en la actualidad, así de este modo incorporarlo en diferentes ámbitos de nuestra vida";
-                    const wrappedDefaultText = wrapText(defaultText, maxWidth, font, 12);
-                    const lines = wrappedDefaultText.split("\n");
+        currentPage.drawText(limpiarTexto(cfg.titulo, font), { x: 22, y, size: 22, color: colorApartado });
+        y -= LINE;
+        prevBloque = 'fuente';
 
-                    iniciarBloque('item', altoParrafo(lines.length));
-                    for (const line of lines) {
-                        currentPage.drawText(line, {
-                            x: 22,
-                            y: y,
-                            size: 12,
-                            color: rgb(0.6, 0, 0.6), // Color violeta más intenso
-                        });
+        let encabezadoAnterior = null;
+        for (const grupo of agruparApartado(historial, apartado)) {
+            if (grupo.link) {
+                // encabezado del grupo de preguntas (ej. "Femenino – Exploración personal y familiar")
+                if (grupo.encabezado && grupo.encabezado !== encabezadoAnterior) {
+                    // el encabezado nunca queda solo al pie: reserva lugar para el punto (título + 2 renglones)
+                    iniciarBloque('heading', LINE + 4 + GAP.title + TITLE_TO_TEXT + LINE * 2);
+                    currentPage.drawText(limpiarTexto(grupo.encabezado, fontBold), { x: 22, y, size: 16, color: colorApartado, font: fontBold });
+                    siguienteRenglon();
+                    encabezadoAnterior = grupo.encabezado;
+                }
+                // el punto: la pregunta en negrita, o título + descripción (hormonas, vitaminas, minerales)
+                if (grupo.nodo.text) {
+                    await dibujarPetalo({ ...grupo.nodo, subPetalos: undefined });
+                } else {
+                    const lineas = wrapText(grupo.nodo.title, maxWidth, fontBold, 12).split('\n');
+                    iniciarBloque('title', altoParrafo(lineas.length));
+                    for (const line of lineas) {
+                        currentPage.drawText(line, { x: 22, y, size: 12, color: rgb(0, 0, 0), font: fontBold });
                         siguienteRenglon();
                     }
                 }
             }
+
+            if (!grupo.recorridos.length) continue;
+
+            const { petalosArray, ramifiArray } = getListOfPetalos(grupo.recorridos);
+            for (const petalo of petalosArray) {
+                await dibujarPetalo(petalo);
+                dibujarTextoBloqueo(petalo, petalosArray);
+            }
+            if (ramifiArray.length) {
+                iniciarBloque('heading', LINE + 4);
+                currentPage.drawText("Ramificaciones", { x: 22, y, size: 14, color: rgb(0.865, 0, 1) });
+                siguienteRenglon();
+                await dibujarRamificaciones(ramifiArray, petalosArray);
+            }
         }
-    }
+    };
+
+    // ── PDF NORMAL (círculo base): cada fuente en su página y al final las ramificaciones
+    const dibujarCirculoBase = async () => {
+        const { petalosArray, ramifiArray } = getListOfPetalos(historial);
+
+        for (const petalo of petalosArray) {
+            //FUENTES: cada una (petalo-1 a petalo-7) empieza en una página nueva, con su título en color y su texto debajo
+            if (/^petalo-[1-7]$/.test(petalo.linkName)) {
+                if (y !== TOP_Y) nuevaPagina();
+
+                currentPage.drawText(limpiarTexto(petalo.title, font), { x: 22, y, size: 22, color: getColorOfFont(petalo.linkName) });
+                y -= LINE;
+                prevBloque = 'fuente';
+
+                if (petalo.text) {
+                    iniciarBloque('text');
+                    for (const line of wrapText(petalo.text, maxWidth, font, 12).split('\n')) {
+                        currentPage.drawText(line, { x: 22, y, size: 12, color: rgb(0, 0, 0), font });
+                        siguienteRenglon();
+                    }
+                    prevBloque = 'text';
+                }
+            } else {
+                await dibujarPetalo(petalo);
+                dibujarTextoBloqueo(petalo, petalosArray); // vidas pasadas
+            }
+        }
+
+        if (y !== TOP_Y) nuevaPagina();
+
+        currentPage.drawText("Ramificaciones", { x: 22, y, size: 16, color: rgb(0.865, 0, 1) });
+        y = y - 20;
+
+        const subTitleRami = "Aquí se verán reflejados los puntos trabajados y profundizados para lograr desbloquear la corrección seleccionada";
+        wrapText(subTitleRami, maxWidth, font, 12).split('\n').forEach(line => {
+            currentPage.drawText(line, { x: 22, y, size: 12, color: rgb(0.865, 0, 1) });
+            y = y - LINE;
+        });
+
+        prevBloque = 'fuente'; // mismo espacio que debajo del título de una fuente
+
+        await dibujarRamificaciones(ramifiArray, petalosArray);
+    };
+
+    if (apartado) await dibujarApartado();
+    else await dibujarCirculoBase();
 
     currentPage = addWatermarkedPage();
     y = 780;
@@ -383,7 +372,7 @@ const createAndSendPDF = async () => {
     const pdfUrl = URL.createObjectURL(pdfBlob);
     const link = document.createElement('a');
     link.href = pdfUrl;
-    link.download = localStorage.getItem("paciente") +' DEVOLUCION TERAPIA GENESIS' + '.pdf';
+    link.download = localStorage.getItem("paciente") + ' ' + (apartado ? APARTADOS[apartado].archivo : 'DEVOLUCION TERAPIA GENESIS') + '.pdf';
     link.click();
 
    
@@ -435,13 +424,47 @@ const textPetalo = async (petalo, currentPage, y, pdfDoc, maxWidth, font, fontBo
         if (y < BOTTOM_Y) nuevaPagina();
     };
 
+    // "Caja mágica": cada vez que se usó, su título (negrita 14), subtítulo (negrita 12, gris) y texto en párrafos.
+    // textField trae un JSON { titulo, subtitulo, texto } por renglón (uno por cada vez que se escribió en el Quantum).
+    if (petalo.cajaMagica) {
+        const cajas = (petalo.textField || "").split("\n").map(leerCaja).filter(c => c.titulo || c.subtitulo || c.texto);
+        for (const caja of cajas) {
+            const titulo = wrapText(caja.titulo || petalo.title, maxWidth, fontBold, 14).split("\n");
+            const subtitulo = caja.subtitulo ? wrapText(caja.subtitulo, maxWidth, fontBold, 12).split("\n") : [];
+            const parrafos = caja.texto.split("\n").map(p => p.trim()).filter(Boolean)
+                .map(p => wrapText(p, maxWidth, font, 12).split("\n"));
+
+            // el título no queda solo al pie: reserva lugar para subtítulo y el primer renglón del texto
+            iniciarBloque('title', LINE * (titulo.length - 1 + subtitulo.length + (parrafos.length ? 1 : 0)) + TITLE_TO_TEXT);
+            for (const line of titulo) {
+                currentPage.drawText(line, { x: 22, y, size: 14, color: rgb(0, 0, 0), font: fontBold });
+                siguienteRenglon();
+            }
+            for (const line of subtitulo) {
+                currentPage.drawText(line, { x: 22, y, size: 12, color: rgb(0.35, 0.35, 0.35), font: fontBold });
+                siguienteRenglon();
+            }
+            parrafos.forEach((lineas, i) => {
+                siguienteRenglon(i === 0 ? 4 : 6); // aire antes del texto y entre párrafos
+                for (const line of lineas) {
+                    currentPage.drawText(line, { x: 22, y, size: 12, color: rgb(0, 0, 0), font });
+                    siguienteRenglon();
+                }
+            });
+            prevBloque = 'text';
+        }
+        return { y, currentPage };
+    }
+
     if (petalo.subPetalos && petalo.subPetalos.length > 0) {
         const lineas = petalo.text ? wrapText(petalo.text, maxWidth, font, 12).split('\n') : [];
+        // opciones A, B, C… que muestran su nombre real (ej. 6/10: ORÍGENES ESTELARES Y CÓSMICOS)
+        const titulo = petalo.pdfTitlePage ? petalo.titlePage : petalo.title;
 
-        if (petalo.title.length > 2) {
-            const renderTitle = (petalo.title === 'Emociones')
+        if (titulo.length > 2) {
+            const renderTitle = (titulo === 'Emociones')
             ? 'EMOCIONES (se anularon las siguientes emociones)'
-            : petalo.title;
+            : titulo;
             const estilo = getEstiloForTextField(renderTitle, font, fontBold, 16);
             // el título nunca queda solo al pie: necesita lugar para su párrafo o para el primer hijo
             iniciarBloque(/^petalo-\d+$/.test(petalo.linkName) ? 'raiz' : 'heading', lineas.length ? altoParrafo(lineas.length, HEADING_TO_TEXT)
@@ -643,6 +666,14 @@ const textPetalo = async (petalo, currentPage, y, pdfDoc, maxWidth, font, fontBo
     return { y, currentPage };
 }
 
+// Un renglón de la Caja mágica: '{"titulo":..,"subtitulo":..,"texto":..}' -> objeto (si no es JSON, se toma como texto)
+const leerCaja = (renglon) => {
+    let c;
+    try { c = JSON.parse(renglon); } catch (e) { c = { texto: renglon }; }
+    if (!c || typeof c !== "object") c = { texto: String(renglon) };
+    return { titulo: (c.titulo || "").trim(), subtitulo: (c.subtitulo || "").trim(), texto: c.texto || "" };
+};
+
 const getColorOfFont = (link) => {
     const match = link.match(/petalo-(\d+)/);
 
@@ -770,15 +801,15 @@ const getPetaloWithLink = (petalos, linkName) => {
     return petalo;
 };
 
-const getListOfPetalos = () => {
+// historial: array de links (el del PDF normal, o lo trabajado debajo de un punto de un apartado)
+const getListOfPetalos = (historial) => {
     let petalosArray = [];
     let ramifiArray = [];
-    const history = localStorage.getItem("history");
 
     console.log("COMENZANDO VER HISTORIAL");
 
-    if (history) {
-        const { historyArrayOrden, ramiLinks } = ordenarPetalo(JSON.parse(history).map(item => item.replace("/circulo-base/", "")));
+    if (historial) {
+        const { historyArrayOrden, ramiLinks } = ordenarPetalo(historial.map(item => item.replace("/circulo-base/", "")));
 
         ordenarRamiLinks(ramiLinks)
 
@@ -846,8 +877,8 @@ const getListOfPetalos = () => {
             const key = p.linkName || "";
             const idx = petalosArray.findIndex(item => item.linkName === key);
 
-            // Helper para acumular texto (a:b:c)
-            const acc = (prev, val) => (prev ? `${prev}:${val}` : val);
+            // Helper para acumular texto (a:b:c); las Cajas mágicas (JSON) se juntan una por renglón
+            const acc = (prev, val) => (prev ? `${prev}${p.cajaMagica ? "\n" : ":"}${val}` : val);
 
             if (
                 idx !== -1 &&         // ya existe ese pétalo en el array
@@ -1053,17 +1084,15 @@ const ordenarPetalo = (historyArray) => {
 const ordenarRamiLinks = (ramiLinks) => {
     ramiLinks.forEach(ramificacion => {
 
+        // ramificaciones cortas (1-2 pasos) o con un paso que no es un pétalo (ej. "/petalo-3") no tienen que romper el PDF
         const toCheck = ramificacion[2];
-        const petaloToCheck = getPetaloWithLink(petalos, toCheck.split(":")[0]);
-
-        const toCheck2 = ramificacion[3]
-        const petaloToCheck2 = getPetaloWithLink(petalos, toCheck2.split(":")[0]);
+        const petaloToCheck = toCheck ? getPetaloWithLink(petalos, toCheck.split(":")[0]) : null;
 
         ramificacion.splice(0, 1);
 
         // Verificar el pétalo en la posición 3 antes de hacer el splice
 
-        if (petaloToCheck.title.length === 1) {
+        if (petaloToCheck && petaloToCheck.title.length === 1) {
             ramificacion.splice(3, 0, "ramificar");
         }
         else
@@ -1349,4 +1378,92 @@ const dedupeLinksByBase = (links) => {
     return result;
 };
 
-export default createAndSendPDF;
+// ── APARTADOS ───────────────────────────────────────────────────────
+// Agrupa lo trabajado dentro de un apartado: cada punto (link del apartado) con lo de círculo base que se hizo
+// después de tocarlo. Los puntos van en el orden en que se tocaron; solo se agrupan por rama principal
+// (Femenino / Masculino, Conexión / Desbloqueo), siempre en ese orden. Si un punto se toca de nuevo, aparece
+// otra vez con lo trabajado esa vez. Lo hecho antes de tocar un punto va primero.
+const agruparApartado = (historial, apartado) => {
+    const datos = DATOS_APARTADO[apartado];
+    const grupos = [{ link: null, recorridos: [] }];
+    const ramas = crearRepartidorDeRamas(); // una rama que cruza de un punto a otro se cierra y se reabre
+    for (const item of historial) {
+        const deApartado = apartadoDelLink(item);
+        const actual = grupos[grupos.length - 1];
+        if (deApartado === apartado) {
+            const link = item.slice(1); // "/fertilidad/1/2" -> "fertilidad/1/2"
+            if (link !== actual.link) {
+                ramas.cambiarDeParte(actual.recorridos);
+                grupos.push({ link, recorridos: [] });
+            }
+        } else if (!deApartado) {
+            ramas.agregar(actual.recorridos, item);
+        }
+    }
+
+    const rama = (link) => Number(link.split("/")[1]); // "fertilidad/2/1/3" -> 2 (Masculino)
+    const ultimaVez = new Map(grupos.map((g, i) => [g.link, i]));
+
+    return grupos
+        .map((g, i) => {
+            const recorridos = tieneContenidoCirculoBase(g.recorridos) ? g.recorridos : [];
+            if (g.link === null) return { link: null, recorridos };
+            const nodo = getPetaloWithLink(datos, g.link);
+            // un punto tocado de nuevo sin haber trabajado nada la vez anterior no se repite vacío
+            const repetidoVacio = !recorridos.length && ultimaVez.get(g.link) !== i;
+            return nodo && !repetidoVacio && { link: g.link, nodo, recorridos, encabezado: encabezadoDe(datos, g.link) };
+        })
+        // las preguntas siempre van; las ruedas intermedias (Femenino, Exploración...) solo si se trabajó algo debajo
+        .filter(g => g && (g.link === null ? g.recorridos.length : (!g.nodo.subPetalos || g.recorridos.length)))
+        // por rama principal (sort estable: dentro de cada rama queda el orden en que se tocaron)
+        .sort((a, b) => (a.link === null ? 0 : rama(a.link)) - (b.link === null ? 0 : rama(b.link)));
+};
+
+// "fertilidad/1/1/2/3" -> "Femenino – Exploración personal y familiar" (primer y último nivel por encima del punto)
+const encabezadoDe = (datos, link) => {
+    const partes = link.split("/");
+    const titulos = [];
+    for (let i = 2; i < partes.length; i++) {
+        const nodo = getPetaloWithLink(datos, partes.slice(0, i).join("/"));
+        if (nodo) titulos.push(nodo.title);
+    }
+    if (!titulos.length) return null;
+    return [...new Set([titulos[0], titulos[titulos.length - 1]])].join(" – ");
+};
+
+// ── DESCARGA ("Guardar como PDF") ───────────────────────────────────
+// Un PDF por cada cosa trabajada en la sesión (estén cerrados o no los apartados):
+//  - círculo base: si no se usó ningún apartado (el PDF de siempre) o si hubo trabajo fuera de ellos
+//  - Fertilidad / Dinero: si se tocó algún punto o se trabajó círculo base dentro de ellos
+// Si un PDF falla, los demás se descargan igual. Devuelve { fallidos: [nombres] }.
+// Mientras se generan no arranca otra descarga encima (comparten el estado de dibujo, ej. prevBloque).
+let generandoPDFs = false;
+const generarPDFs = async () => {
+    if (generandoPDFs) return { fallidos: [] };
+    generandoPDFs = true;
+    try {
+        const { normal, porApartado } = separarHistorial(leerHistorial());
+        const apartados = Object.keys(porApartado).filter(k =>
+            porApartado[k].some(item => apartadoDelLink(item) === k) || tieneContenidoCirculoBase(porApartado[k]));
+
+        const descargas = [];
+        if (!apartados.length || tieneContenidoCirculoBase(normal)) descargas.push([normal, null]);
+        apartados.forEach(k => descargas.push([porApartado[k], k]));
+
+        const fallidos = [];
+        for (const [i, [items, apartado]] of descargas.entries()) {
+            if (i > 0) await new Promise(res => setTimeout(res, 700)); // el navegador corta descargas simultáneas
+            try {
+                await createAndSendPDF(items, apartado);
+            } catch (e) {
+                console.error("No se pudo generar el PDF " + (apartado || "de círculo base"), e);
+                fallidos.push(apartado ? APARTADOS[apartado].nombre : "Círculo base");
+            }
+        }
+        return { fallidos };
+    } finally {
+        generandoPDFs = false;
+    }
+};
+
+export default generarPDFs;

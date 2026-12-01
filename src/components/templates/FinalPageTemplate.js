@@ -2,20 +2,21 @@ import ResponsiveText from "../apis/ResponsiveText";
 import {useEffect, useState} from "react";
 import {navigate} from "gatsby";
 import {NavigationPill} from "../navigation/NavigationButtons";
-import QuantumRaizButton from '../navigation/Btn-quantum';
+import { BotonesVolver } from '../navigation/Btn-quantum';
 import styled from "styled-components";
 import { Helmet } from "react-helmet";
 import {Background} from "../Commons";
 import LoginCheck from "../login/LoginCheck";
-import createAndSendPDF from "../apis/pdf-email";
 import {Alert, TextField} from "@mui/material";
 import {petalos} from "../../../static/data";
 import { bloquesExtraPorPrefijo } from "../../../static/oraciones";
 import { useRamificacion } from "../../context/RamificacionContext"; // Ajustá la ruta si es necesario
 import { useCorreccion } from "../../context/LegadoContext";
+import { useApartado, ApartadoAviso } from "../../context/ApartadoContext";
 import { useLocation } from "@reach/router";
 import { LegadoButton  } from "../navigation/LegadoButton";
 import SidePanel from "../navigation/SidePanel";
+import historySave, { guardarTextoEnHistorial, borrarUltimo, estaRamificando, estaEnLegado, cajaMagicaDe } from "../navigation/History";
 
 const FinalPageTemplate = ({ pageContext }) => {
 
@@ -26,10 +27,14 @@ const FinalPageTemplate = ({ pageContext }) => {
   const [valoresCampos, setValoresCampos] = useState({});
   const { isRamificando, setIsRamificando } = useRamificacion();
   const { isCorreccion, setIsCorreccion } = useCorreccion();
+  const { modo: modoApartado, alternarApartado, sincronizar: sincronizarApartado, descargarPDF, mostrarAviso } = useApartado();
   const location = useLocation();
 
   // Estado del panel lateral (reemplaza el antiguo open del menú flotante)
   const [panelOpen, setPanelOpen] = useState(false);
+
+  // el modo Fertilidad / Dinero se lee del historial (puede haber cambiado en otra página o al empezar sesión nueva)
+  useEffect(() => { sincronizarApartado(); }, [sincronizarApartado]);
 
   // Corrección solo visible en estas rutas (igual que LegadoButton)
   const mostrarCorreccion = [
@@ -50,7 +55,8 @@ const FinalPageTemplate = ({ pageContext }) => {
 
         const ramificarCount = history.filter(item => item === "ramificar").length;
 
-        if (ramificarCount % 2 === 0 && history[history.length - 2]?.title !== "ramificar") {
+        // abrir: se inserta 2-3 pasos atrás; con menos de 2 pasos (ej. recién activada una terapia) se agrega al final
+        if (ramificarCount % 2 === 0 && history.length >= 2) {
             const linkPetaloDosAtras = history[history.length - 2]
                 .replace('/circulo-base/', '')
                 .replace(/^\//, '');
@@ -70,27 +76,37 @@ const FinalPageTemplate = ({ pageContext }) => {
         localStorage.setItem("history", JSON.stringify(history));
     };
 
-    const handleBorrar = () =>{
-        let history = localStorage.getItem("history");
-        if (!history) history = [];
-        else history = JSON.parse(history);
-
+    // borra el último recorrido completo (o deshace el último botón) y actualiza los carteles según lo que quedó
+    const handleBorrar = () => {
+        const history = borrarUltimo();
         setShowAlertBorrar(true);
-        history.pop()
-        setTimeout(() => {
-            setShowAlertBorrar(false);
-        }, 4000);
-                        
-        localStorage.setItem("history", JSON.stringify(history));
+        setTimeout(() => setShowAlertBorrar(false), 4000);
+        setIsRamificando(estaRamificando(history));
+        setIsCorreccion(estaEnLegado(history));
+        sincronizarApartado();
     };
-    const handlePDF = () => createAndSendPDF().then(() => console.log("PDF CREADO CORRECTAMENTE"));
+    const handlePDF = () => descargarPDF().then(() => console.log("PDF CREADO CORRECTAMENTE"));
     const irAOracionesSinBorrar = () => navigate("/intro-text5D");
     const iniciarSesionNueva = () => {
         localStorage.removeItem("paciente");
         localStorage.removeItem("dob");
         localStorage.removeItem("problems");
         localStorage.setItem("history", JSON.stringify([]));
+        sincronizarApartado();
         navigate("/intro-text5D");
+    };
+    const handleApartado = (key) => {
+        setPanelOpen(false);
+        alternarApartado(key);
+    };
+    // Caja mágica (panel): abre la del Quantum de esta pantalla; fuera de un Quantum avisa
+    const handleCajaMagica = () => {
+        setPanelOpen(false);
+        const link = cajaMagicaDe(location.pathname);
+        if (!link) return mostrarAviso("Entrá a un Quantum para usar la Caja mágica", 3500, "info");
+        if (location.pathname.replace(/\/$/, "") === link) return; // ya estás en la caja
+        historySave(link);
+        navigate(link);
     };
     const volverAlLegado = () => navigate("/circulo-base/petalo-3/3/");
     const handleCorreccion = () => {
@@ -114,7 +130,7 @@ const FinalPageTemplate = ({ pageContext }) => {
                 if (!history) history = [];
                 else history = JSON.parse(history);
                  if (event.key === 'Control')
-                     createAndSendPDF().then(r => console.log("PDF CREADO CORRECTAMENTE"))
+                     descargarPDF().then(() => console.log("PDF CREADO CORRECTAMENTE"))
                  else if (event.key === 'c' || event.key === 'C') {
                     setIsCorreccion(prev => !prev);
                     setShowAlertCorreccion(true);
@@ -154,7 +170,7 @@ const FinalPageTemplate = ({ pageContext }) => {
 
 
 
-    const {desc, titleText, image, imageBody, titlePage, separation, separate, fieldText, linkName, subPetalos} = pageContext
+    const {desc, titleText, image, imageBody, titlePage, separation, separate, fieldText, linkName, subPetalos, cajaMagica, opcionesParaElegir} = pageContext
     
     // ✅ Chequea si el TextField debe mostrarse: propio o algún hijo
     // Función recursiva que verifica si un pétalo o cualquiera de sus subPetalos
@@ -173,15 +189,9 @@ const FinalPageTemplate = ({ pageContext }) => {
 
     const hasFieldText = hasFieldTextRecursive(pageContext);
 
-    // Guarda lo escrito en el último paso del historial ("link:texto"), que es lo que lee el PDF
-    const guardarTexto = (texto) => {
-        let history = localStorage.getItem("history");
-        history = history ? JSON.parse(history) : [];
-        const lastLink = history[history.length - 1] || "";
-        const lastEmotionLink = lastLink.split(":")[0];
-        history[history.length - 1] = lastEmotionLink + ":" + texto;
-        localStorage.setItem("history", JSON.stringify(history));
-    };
+    // Guarda lo escrito en el paso de esta página ("link:texto"), que es lo que lee el PDF
+    const linkPagina = (pageContext.apartado ? "/" : "/circulo-base/") + linkName;
+    const guardarTexto = (texto) => guardarTextoEnHistorial(texto, linkPagina);
 
     // Con "separate" (ej. vidas pasadas A) hay un campo por dato: desc "AÑO (AC/DC) | SEXO | EDAD".
     // Se guardan separados por ":" para que el PDF los imprima como viñetas.
@@ -190,6 +200,28 @@ const FinalPageTemplate = ({ pageContext }) => {
         const nuevos = {...valoresCampos, [campo]: valor};
         setValoresCampos(nuevos);
         guardarTexto(campos.filter(c => nuevos[c]).map(c => `${c} ${nuevos[c]}`).join(":"));
+    };
+
+    // Emociones / Emociones positivas: cada opción ("ABRUMADO. ABURRIMIENTO. ...") es un botón para marcar.
+    // Se guardan las marcadas (en el orden de la lista) + lo escrito en el cuadro, separados por ":" como siempre,
+    // así el PDF las imprime como viñetas igual que cuando se escribían a mano.
+    const opciones = opcionesParaElegir ? desc.split(". ").map(o => o.replace(/\.+$/, "").trim()).filter(Boolean) : [];
+    const [elegidas, setElegidas] = useState([]);
+    const [otras, setOtras] = useState("");
+    const guardarEmociones = (nuevasElegidas, nuevasOtras) => {
+        setElegidas(nuevasElegidas);
+        setOtras(nuevasOtras);
+        guardarTexto([...opciones.filter(o => nuevasElegidas.includes(o)), nuevasOtras.trim()].filter(Boolean).join(":"));
+    };
+    const marcar = (opcion) => guardarEmociones(
+        elegidas.includes(opcion) ? elegidas.filter(o => o !== opcion) : [...elegidas, opcion], otras);
+
+    // "Caja mágica": título, subtítulo y texto se guardan juntos como JSON (así ":" o los renglones no los mezclan)
+    const [caja, setCaja] = useState({ titulo: "", subtitulo: "", texto: "" });
+    const guardarCaja = (campo, valor) => {
+        const nueva = { ...caja, [campo]: valor };
+        setCaja(nueva);
+        guardarTexto(JSON.stringify(nueva));
     };
     const textFieldProps = {
         variant: "filled",
@@ -206,7 +238,7 @@ const FinalPageTemplate = ({ pageContext }) => {
 
     const imagePath = "/images/" + image + ".webp";
     // Fuente 7 (símbolos) muestra solo la imagen; el resto (ej. arcanos) la muestra junto a su información
-    const esSimbolo = linkName.startsWith("petalo-7/");
+    const esSimbolo = linkName.startsWith("petalo-7/") && !cajaMagica;
     const imageBodyPath = "/images/simbolos/" + imageBody;
 
     const color = getColorWithFuente(linkName);
@@ -264,6 +296,8 @@ const FinalPageTemplate = ({ pageContext }) => {
                             {isCorreccion ? "Trabajando Legado" : "Fin del trabajo de Legado"}
                         </Alert>
                     </ContainerAlert>}
+
+                    <ApartadoAviso />
                     
                     {esSimbolo ? (
                         <SymbolView>
@@ -281,7 +315,15 @@ const FinalPageTemplate = ({ pageContext }) => {
                             <ResponsiveText scale={0.9} color={color}>{titlePage}</ResponsiveText>
                             <ResponsiveText scale={0.7} color={color}>{titleText}</ResponsiveText>
                             {imageBody && <BodyImage src={imageBodyPath} alt={titleText}/>}
-                            {separation ? textComponents
+                            {opcionesParaElegir ? (
+                                <Opciones>
+                                    {opciones.map(opcion => (
+                                        <Opcion key={opcion} type="button" $marcada={elegidas.includes(opcion)} onClick={() => marcar(opcion)}>
+                                            {elegidas.includes(opcion) ? "✓ " : ""}{opcion}
+                                        </Opcion>
+                                    ))}
+                                </Opciones>
+                            ) : separation ? textComponents
                                 : !separate && <Text scale={0.5} color={color}>{desc}</Text>}
 
                             {hasFieldText && (
@@ -295,7 +337,16 @@ const FinalPageTemplate = ({ pageContext }) => {
                                     justifyContent: "center"
                                     }}
                                 >
-                                    {separate ? campos.map(campo => (
+                                    {cajaMagica ? (
+                                        <CajaMagica>
+                                            <TextField label="Título" fullWidth
+                                                onChange={(e) => guardarCaja("titulo", e.target.value)} {...textFieldProps} />
+                                            <TextField label="Subtítulo" fullWidth
+                                                onChange={(e) => guardarCaja("subtitulo", e.target.value)} {...textFieldProps} />
+                                            <TextField label="Texto" fullWidth multiline minRows={6}
+                                                onChange={(e) => guardarCaja("texto", e.target.value)} {...textFieldProps} />
+                                        </CajaMagica>
+                                    ) : separate ? campos.map(campo => (
                                         <TextField
                                             key={campo}
                                             label={campo}
@@ -305,7 +356,9 @@ const FinalPageTemplate = ({ pageContext }) => {
                                     )) : (
                                         <TextField
                                             id={`emocion-${linkName}`} // 🔹 ID único por pétalo
-                                            onChange={(e) => guardarTexto(e.target.value)}
+                                            // en las listas para elegir, el cuadro es para agregar otras además de las marcadas
+                                            onChange={(e) => opcionesParaElegir ? guardarEmociones(elegidas, e.target.value) : guardarTexto(e.target.value)}
+                                            {...(opcionesParaElegir && { placeholder: "Otras…" })}
                                             {...textFieldProps}
                                         />
                                     )}
@@ -337,7 +390,8 @@ const FinalPageTemplate = ({ pageContext }) => {
                         <NavigationPill/>
                     </NavContainer>
 
-                    <QuantumRaizButton/>
+                    {/* Quantum Raíz (+ esfera para volver al apartado, salvo en sus preguntas y en interferencias) */}
+                    <BotonesVolver enApartado={!!pageContext.apartado || pageContext.tipo === "interferencia"}/>
 
                 </Content>
                 
@@ -356,8 +410,11 @@ const FinalPageTemplate = ({ pageContext }) => {
                 onInicio={iniciarSesionNueva}
                 onLegado={volverAlLegado}
                 onCorreccion={handleCorreccion}
+                modoApartado={modoApartado}
+                onApartado={handleApartado}
+                onCajaMagica={handleCajaMagica}
             />
-            
+
         </PageContainer>
     </LoginCheck>
 }
@@ -436,6 +493,44 @@ const Text = styled(ResponsiveText)`
 `;
 
 // Oración debajo de la descripción (static/oraciones.js)
+// Emociones para marcar: botones en fila (se acomodan en varias líneas), marcados en blanco
+const Opciones = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin: 16px 0 8px;
+`;
+
+const Opcion = styled.button`
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  background: ${({ $marcada }) => ($marcada ? "white" : "rgba(0, 0, 0, 0.25)")};
+  color: ${({ $marcada }) => ($marcada ? "#1b1b1b" : "white")};
+  font-family: 'Inter', sans-serif;
+  font-size: 16px;
+  font-weight: ${({ $marcada }) => ($marcada ? 700 : 500)};
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+
+  &:hover {
+    background: ${({ $marcada }) => ($marcada ? "white" : "rgba(255, 255, 255, 0.18)")};
+  }
+`;
+
+// formulario de la Caja mágica: los tres campos uno debajo del otro, a todo el ancho del recuadro
+const CajaMagica = styled.div`
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+
+  /* el campo de varios renglones de MUI se pinta gris: blanco como los otros dos */
+  .MuiFilledInput-root, .MuiFilledInput-root:hover, .MuiFilledInput-root.Mui-focused {
+    background-color: white;
+  }
+`;
+
 const ExtraBlock = styled.div`
   margin-top: 7%;
   padding-top: 7%;

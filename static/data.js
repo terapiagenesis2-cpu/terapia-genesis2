@@ -1878,30 +1878,30 @@ const petalos = [
                         index: 0,
                         colorBorder: "red",
                         subPetalos: [
-                            { linkName: "petalo-3/6/1/1", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual A", title: "DIFICULTAD PARA PONER LÍMITES SEXUALES", text: "" },
-                            { linkName: "petalo-3/6/1/2", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual A", title: "ACCEDER POR MIEDO A PERDER A LA PAREJA", text: "" },
-                            { linkName: "petalo-3/6/1/3", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual A", title: "SENTIRSE OBLIGADO/A A COMPLACER", text: "" },
-                            { linkName: "petalo-3/6/1/4", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual A", title: "PRIORIZAR SIEMPRE EL PLACER DEL OTRO", text: "" },
-                            { linkName: "petalo-3/6/1/5", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual A", title: "DESCONEXIÓN DEL PROPIO CUERPO", text: "" },
-                            { linkName: "petalo-3/6/1/6", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual A", title: "DESCONEXIÓN DE LAS SENSACIONES CORPORALES", text: "" },
-                            { linkName: "petalo-3/6/1/7", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual A", title: "DIFICULTAD PARA RECONOCER LO QUE TE GUSTA", text: "" },
-                            { linkName: "petalo-3/6/1/8", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual A", title: "DIFICULTAD PARA PEDIR LO QUE NECESITÁS", text: "" },
-                            { linkName: "petalo-3/6/1/9", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual A", title: "MIEDO A DECIR QUE NO", text: "" },
-                            { linkName: "petalo-3/6/1/10", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual A", title: "MIEDO AL RECHAZO SEXUAL", text: "" },
-                            { linkName: "petalo-3/6/1/11", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual A", title: "MIEDO A LA INTIMIDAD EMOCIONAL", text: "" },
-                            { linkName: "petalo-3/6/1/12", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual A", title: "MIEDO A PERDER EL CONTROL DURANTE EL ENCUENTRO", text: "" },
-                            { linkName: "petalo-3/6/1/13", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual A", title: "NECESIDAD DE CONTROLAR A LA PAREJA", text: "" },
-                            { linkName: "petalo-3/6/1/14", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual A", title: "COMPARARTE SEXUALMENTE CON OTRAS PERSONAS", text: "" },
-                            { linkName: "petalo-3/6/1/15", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual A", title: "EXIGENCIA DE RENDIMIENTO SEXUAL", text: "" },
-                            { linkName: "petalo-3/6/1/16", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual A", title: "PERFECCIONISMO EN LA INTIMIDAD", text: "" },
-                            { linkName: "petalo-3/6/1/17", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual A", title: "ANSIEDAD ANTICIPATORIA ANTES DEL ENCUENTRO", text: "" },
-                            { linkName: "petalo-3/6/1/18", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual A", title: "EVITAR EL CONTACTO FÍSICO AFECTIVO", text: "" },
-                            { linkName: "petalo-3/6/1/19", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual A", title: "CONFUNDIR AFECTO CON OBLIGACIÓN SEXUAL", text: "" },
-                            { linkName: "petalo-3/6/1/20", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual A", title: "UTILIZAR EL SEXO PARA OBTENER APROBACIÓN", text: "" },
-                            { linkName: "petalo-3/6/1/21", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual A", title: "UTILIZAR EL SEXO PARA EVITAR CONFLICTOS", text: "" },
-                            { linkName: "petalo-3/6/1/22", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual A", title: "UTILIZAR EL SEXO COMO FORMA DE CASTIGO", text: "" },
-                            { linkName: "petalo-3/6/1/23", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual A", title: "DEPENDENCIA DE LA VALIDACIÓN SEXUAL", text: "" },
-                            { linkName: "petalo-3/6/1/24", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual A", title: "NECESIDAD CONSTANTE DE SENTIRSE DESEADO/A", text: "" }
+                            { linkName: "petalo-3/6/1/1", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales A", title: "DIFICULTAD PARA PONER LÍMITES SEXUALES", text: "" },
+                            { linkName: "petalo-3/6/1/2", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales A", title: "ACCEDER POR MIEDO A PERDER A LA PAREJA", text: "" },
+                            { linkName: "petalo-3/6/1/3", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales A", title: "SENTIRSE OBLIGADO/A A COMPLACER", text: "" },
+                            { linkName: "petalo-3/6/1/4", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales A", title: "PRIORIZAR SIEMPRE EL PLACER DEL OTRO", text: "" },
+                            { linkName: "petalo-3/6/1/5", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales A", title: "DESCONEXIÓN DEL PROPIO CUERPO", text: "" },
+                            { linkName: "petalo-3/6/1/6", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales A", title: "DESCONEXIÓN DE LAS SENSACIONES CORPORALES", text: "" },
+                            { linkName: "petalo-3/6/1/7", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales A", title: "DIFICULTAD PARA RECONOCER LO QUE TE GUSTA", text: "" },
+                            { linkName: "petalo-3/6/1/8", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales A", title: "DIFICULTAD PARA PEDIR LO QUE NECESITÁS", text: "" },
+                            { linkName: "petalo-3/6/1/9", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales A", title: "MIEDO A DECIR QUE NO", text: "" },
+                            { linkName: "petalo-3/6/1/10", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales A", title: "MIEDO AL RECHAZO SEXUAL", text: "" },
+                            { linkName: "petalo-3/6/1/11", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales A", title: "MIEDO A LA INTIMIDAD EMOCIONAL", text: "" },
+                            { linkName: "petalo-3/6/1/12", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales A", title: "MIEDO A PERDER EL CONTROL DURANTE EL ENCUENTRO", text: "" },
+                            { linkName: "petalo-3/6/1/13", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales A", title: "NECESIDAD DE CONTROLAR A LA PAREJA", text: "" },
+                            { linkName: "petalo-3/6/1/14", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales A", title: "COMPARARTE SEXUALMENTE CON OTRAS PERSONAS", text: "" },
+                            { linkName:"petalo-3/6/1/15", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales A", title: "EXIGENCIA DE RENDIMIENTO SEXUAL", text: "" },
+                            { linkName:"petalo-3/6/1/16", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales A", title: "PERFECCIONISMO EN LA INTIMIDAD", text: "" },
+                            { linkName: "petalo-3/6/1/17", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales A", title: "ANSIEDAD ANTICIPATORIA ANTES DEL ENCUENTRO", text: "" },
+                            { linkName: "petalo-3/6/1/18", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales A", title: "EVITAR EL CONTACTO FÍSICO AFECTIVO", text: "" },
+                            { linkName: "petalo-3/6/1/19", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales A", title: "CONFUNDIR AFECTO CON OBLIGACIÓN SEXUAL", text: "" },
+                            { linkName: "petalo-3/6/1/20", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales A", title: "UTILIZAR EL SEXO PARA OBTENER APROBACIÓN", text: "" },
+                            { linkName: "petalo-3/6/1/21", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales A", title: "UTILIZAR EL SEXO PARA EVITAR CONFLICTOS", text: "" },
+                            { linkName: "petalo-3/6/1/22", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales A", title: "UTILIZAR EL SEXO COMO FORMA DE CASTIGO", text: "" },
+                            { linkName: "petalo-3/6/1/23", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales A", title: "DEPENDENCIA DE LA VALIDACIÓN SEXUAL", text: "" },
+                            { linkName: "petalo-3/6/1/24", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales A", title: "NECESIDAD CONSTANTE DE SENTIRSE DESEADO/A", text: "" }
                         ]
                     },
                     {
@@ -1912,25 +1912,25 @@ const petalos = [
                         index: 1,
                         colorBorder: "blue",
                         subPetalos: [
-                            { linkName: "petalo-3/6/2/1", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual B", title: "DIFICULTAD PARA RECIBIR PLACER", text: "" },
-                            { linkName: "petalo-3/6/2/2", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual B", title: "SENTIR QUE NO MERECES DISFRUTAR", text: "" },
-                            { linkName: "petalo-3/6/2/3", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual B", title: "ASOCIAR PLACER CON CULPA", text: "" },
-                            { linkName: "petalo-3/6/2/4", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual B", title: "ASOCIAR SEXUALIDAD CON PELIGRO", text: "" },
-                            { linkName: "petalo-3/6/2/5", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual B", title: "ASOCIAR INTIMIDAD CON PÉRDIDA DE LIBERTAD", text: "" },
-                            { linkName: "petalo-3/6/2/6", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual B", title: "ASOCIAR AMOR CON SUFRIMIENTO", text: "" },
-                            { linkName: "petalo-3/6/2/7", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual B", title: "OCULTAR NECESIDADES SEXUALES", text: "" },
-                            { linkName: "petalo-3/6/2/8", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual B", title: "CALLAR INCOMODIDADES DURANTE EL ENCUENTRO", text: "" },
-                            { linkName: "petalo-3/6/2/9", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual B", title: "PERMANECER EN SITUACIONES QUE GENERAN MALESTAR", text: "" },
-                            { linkName: "petalo-3/6/2/10", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual B", title: "REPETIR VÍNCULOS SEXUALES DAÑINOS", text: "" },
-                            { linkName: "petalo-3/6/2/11", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual B", title: "BUSCAR PERSONAS EMOCIONALMENTE INACCESIBLES", text: "" },
-                            { linkName: "petalo-3/6/2/12", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual B", title: "MIEDO A ENTREGARTE AFECTIVAMENTE", text: "" },
-                            { linkName: "petalo-3/6/2/13", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual B", title: "DIFICULTAD PARA CONFIAR EN LA PAREJA", text: "" },
-                            { linkName: "petalo-3/6/2/14", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual B", title: "COMPARAR A LA PAREJA CON VÍNCULOS ANTERIORES", text: "" },
-                            { linkName: "petalo-3/6/2/15", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual B", title: "LLEVAR EXPERIENCIAS PASADAS AL VÍNCULO ACTUAL", text: "" },
-                            { linkName: "petalo-3/6/2/16", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual B", title: "TEMOR A SER REEMPLAZADO/A", text: "" },
-                            { linkName: "petalo-3/6/2/17", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual B", title: "NECESIDAD DE DEMOSTRAR ATRACTIVO", text: "" },
-                            { linkName: "petalo-3/6/2/18", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual B", title: "RECHAZO DEL PROPIO DESEO", text: "" },
-                            { linkName: "petalo-3/6/2/19", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual B", title: "CASTIGAR EL CUERPO POR SENTIR PLACER", text: "" }
+                            { linkName: "petalo-3/6/2/1", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales B", title: "DIFICULTAD PARA RECIBIR PLACER", text: "" },
+                            { linkName: "petalo-3/6/2/2", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales B", title: "SENTIR QUE NO MERECES DISFRUTAR", text: "" },
+                            { linkName: "petalo-3/6/2/3", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales B", title: "ASOCIAR PLACER CON CULPA", text: "" },
+                            { linkName: "petalo-3/6/2/4", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales B", title: "ASOCIAR SEXUALIDAD CON PELIGRO", text: "" },
+                            { linkName: "petalo-3/6/2/5", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales B", title: "ASOCIAR INTIMIDAD CON PÉRDIDA DE LIBERTAD", text: "" },
+                            { linkName: "petalo-3/6/2/6", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales B", title: "ASOCIAR AMOR CON SUFRIMIENTO", text: "" },
+                            { linkName: "petalo-3/6/2/7", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales B", title: "OCULTAR NECESIDADES SEXUALES", text: "" },
+                            { linkName: "petalo-3/6/2/8", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales B", title: "CALLAR INCOMODIDADES DURANTE EL ENCUENTRO", text: "" },
+                            { linkName: "petalo-3/6/2/9", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales B", title: "PERMANECER EN SITUACIONES QUE GENERAN MALESTAR", text: "" },
+                            { linkName: "petalo-3/6/2/10", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales B", title: "REPETIR VÍNCULOS SEXUALES DAÑINOS", text: "" },
+                            { linkName: "petalo-3/6/2/11", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales B", title: "BUSCAR PERSONAS EMOCIONALMENTE INACCESIBLES", text: "" },
+                            { linkName: "petalo-3/6/2/12", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales B", title: "MIEDO A ENTREGARTE AFECTIVAMENTE", text: "" },
+                            { linkName: "petalo-3/6/2/13", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales B", title: "DIFICULTAD PARA CONFIAR EN LA PAREJA", text: "" },
+                            { linkName: "petalo-3/6/2/14", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales B", title: "COMPARAR A LA PAREJA CON VÍNCULOS ANTERIORES", text: "" },
+                            { linkName: "petalo-3/6/2/15", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales B", title: "LLEVAR EXPERIENCIAS PASADAS AL VÍNCULO ACTUAL", text: "" },
+                            { linkName: "petalo-3/6/2/16", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales B", title: "TEMOR A SER REEMPLAZADO/A", text: "" },
+                            { linkName: "petalo-3/6/2/17", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales B", title: "NECESIDAD DE DEMOSTRAR ATRACTIVO", text: "" },
+                            { linkName: "petalo-3/6/2/18", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales B", title: "RECHAZO DEL PROPIO DESEO", text: "" },
+                            { linkName: "petalo-3/6/2/19", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales B", title: "CASTIGAR EL CUERPO POR SENTIR PLACER", text: "" }
                         ]
                     },
                     {
@@ -1941,27 +1941,27 @@ const petalos = [
                         index: 2,
                         colorBorder: "green",
                         subPetalos: [
-                            { linkName: "petalo-3/6/3/1", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual C", title: "DIFICULTAD PARA HABITAR EL MOMENTO PRESENTE", text: "" },
-                            { linkName: "petalo-3/6/3/2", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual C", title: "PENSAMIENTOS INVASIVOS DURANTE LA INTIMIDAD", text: "" },
-                            { linkName: "petalo-3/6/3/3", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual C", title: "FALTA DE CONEXIÓN EMOCIONAL DURANTE EL ENCUENTRO", text: "" },
-                            { linkName: "petalo-3/6/3/4", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual C", title: "AUTOMATIZACIÓN DE LA VIDA SEXUAL", text: "" },
-                            { linkName: "petalo-3/6/3/5", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual C", title: "DESINTERÉS GENERADO POR LA RUTINA", text: "" },
-                            { linkName: "petalo-3/6/3/6", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual C", title: "DIFICULTAD PARA CREAR ESPACIOS DE INTIMIDAD", text: "" },
-                            { linkName: "petalo-3/6/3/7", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual C", title: "FALTA DE DIÁLOGO SOBRE PREFERENCIAS SEXUALES", text: "" },
-                            { linkName: "petalo-3/6/3/8", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual C", title: "DIFICULTAD PARA EXPRESAR FANTASÍAS", text: "" },
-                            { linkName: "petalo-3/6/3/9", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual C", title: "RIGIDEZ FRENTE A LOS CAMBIOS SEXUALES", text: "" },
-                            { linkName: "petalo-3/6/3/10", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual C", title: "FALTA DE RECIPROCIDAD EN EL VÍNCULO", text: "" },
-                            { linkName: "petalo-3/6/3/11", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual C", title: "DESCONOCIMIENTO DE LOS PROPIOS LÍMITES", text: "" },
-                            { linkName: "petalo-3/6/3/12", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual C", title: "DIFICULTAD PARA RESPETAR LOS LÍMITES DE LA PAREJA", text: "" },
-                            { linkName: "petalo-3/6/3/13", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual C", title: "FALTA DE CONEXIÓN DESPUÉS DEL ENCUENTRO", text: "" },
-                            { linkName: "petalo-3/6/3/14", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual C", title: "SENTIRSE UTILIZADO/A SEXUALMENTE", text: "" },
-                            { linkName: "petalo-3/6/3/15", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual C", title: "SENTIR QUE UTILIZÁS A LA OTRA PERSONA", text: "" },
-                            { linkName: "petalo-3/6/3/16", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual C", title: "BUSCAR LLENAR VACÍOS EMOCIONALES MEDIANTE EL SEXO", text: "" },
-                            { linkName: "petalo-3/6/3/17", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual C", title: "CONFUNDIR POSESIÓN CON AMOR", text: "" },
-                            { linkName: "petalo-3/6/3/18", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual C", title: "DIFICULTAD PARA INTEGRAR TERNURA Y DESEO", text: "" },
-                            { linkName: "petalo-3/6/3/19", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual C", title: "RECHAZO AL CONTACTO AMOROSO NO SEXUAL", text: "" },
-                            { linkName: "petalo-3/6/3/20", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual C", title: "INCAPACIDAD PARA DISFRUTAR SIN EXPECTATIVAS", text: "" },
-                            { linkName: "petalo-3/6/3/21", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Sexual C", title: "DESCONEXIÓN ENTRE CUERPO, EMOCIÓN Y DESEO", text: "" }
+                            { linkName: "petalo-3/6/3/1", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales C", title: "DIFICULTAD PARA HABITAR EL MOMENTO PRESENTE", text: "" },
+                            { linkName: "petalo-3/6/3/2", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales C", title: "PENSAMIENTOS INVASIVOS DURANTE LA INTIMIDAD", text: "" },
+                            { linkName: "petalo-3/6/3/3", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales C", title: "FALTA DE CONEXIÓN EMOCIONAL DURANTE EL ENCUENTRO", text: "" },
+                            { linkName: "petalo-3/6/3/4", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales C", title: "AUTOMATIZACIÓN DE LA VIDA SEXUAL", text: "" },
+                            { linkName: "petalo-3/6/3/5", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales C", title: "DESINTERÉS GENERADO POR LA RUTINA", text: "" },
+                            { linkName: "petalo-3/6/3/6", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales C", title: "DIFICULTAD PARA CREAR ESPACIOS DE INTIMIDAD", text: "" },
+                            { linkName: "petalo-3/6/3/7", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales C", title: "FALTA DE DIÁLOGO SOBRE PREFERENCIAS SEXUALES", text: "" },
+                            { linkName: "petalo-3/6/3/8", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales C", title: "DIFICULTAD PARA EXPRESAR FANTASÍAS", text: "" },
+                            { linkName: "petalo-3/6/3/9", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales C", title: "RIGIDEZ FRENTE A LOS CAMBIOS SEXUALES", text: "" },
+                            { linkName: "petalo-3/6/3/10", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales C", title: "FALTA DE RECIPROCIDAD EN EL VÍNCULO", text: "" },
+                            { linkName: "petalo-3/6/3/11", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales C", title: "DESCONOCIMIENTO DE LOS PROPIOS LÍMITES", text: "" },
+                            { linkName: "petalo-3/6/3/12", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales C", title: "DIFICULTAD PARA RESPETAR LOS LÍMITES DE LA PAREJA", text: "" },
+                            { linkName: "petalo-3/6/3/13", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales C", title: "FALTA DE CONEXIÓN DESPUÉS DEL ENCUENTRO", text: "" },
+                            { linkName: "petalo-3/6/3/14", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales C", title: "SENTIRSE UTILIZADO/A SEXUALMENTE", text: "" },
+                            { linkName: "petalo-3/6/3/15", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales C", title: "SENTIR QUE UTILIZÁS A LA OTRA PERSONA", text: "" },
+                            { linkName: "petalo-3/6/3/16", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales C", title: "BUSCAR LLENAR VACÍOS EMOCIONALES MEDIANTE EL SEXO", text: "" },
+                            { linkName: "petalo-3/6/3/17", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales C", title: "CONFUNDIR POSESIÓN CON AMOR", text: "" },
+                            { linkName: "petalo-3/6/3/18", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales C", title: "DIFICULTAD PARA INTEGRAR TERNURA Y DESEO", text: "" },
+                            { linkName: "petalo-3/6/3/19", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales C", title: "RECHAZO AL CONTACTO AMOROSO NO SEXUAL", text: "" },
+                            { linkName: "petalo-3/6/3/20", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales C", title: "INCAPACIDAD PARA DISFRUTAR SIN EXPECTATIVAS", text: "" },
+                            { linkName: "petalo-3/6/3/21", image: "boton3", iconCenter: "simbolo3", titlePage: "Comportamiento Cotidianos y Sexuales C", title: "DESCONEXIÓN ENTRE CUERPO, EMOCIÓN Y DESEO", text: "" }
                         ]
                     }
                 ]
@@ -8290,6 +8290,7 @@ const petalos = [
                         iconCenter: "simbolo6",
                         titlePage: "ORÍGENES ESTELARES Y CÓSMICOS",
                         title: "A",
+                        pdfTitlePage: true, // el PDF muestra el titlePage (ej. ORÍGENES ESTELARES Y CÓSMICOS) en lugar de la letra
                         index: 0,
                         colorBorder: "red",
                         subPetalos: [
@@ -8311,6 +8312,7 @@ const petalos = [
                         iconCenter: "simbolo6",
                         titlePage: "CONSTELACIONES ZODIACALES",
                         title: "B",
+                        pdfTitlePage: true, // el PDF muestra el titlePage (ej. ORÍGENES ESTELARES Y CÓSMICOS) en lugar de la letra
                         index: 1,
                         colorBorder: "blue",
                         subPetalos: [
@@ -8334,6 +8336,7 @@ const petalos = [
                         iconCenter: "simbolo6",
                         titlePage: "ORIENTACIÓN, PROTECCIÓN Y SUPERACIÓN",
                         title: "C",
+                        pdfTitlePage: true, // el PDF muestra el titlePage (ej. ORÍGENES ESTELARES Y CÓSMICOS) en lugar de la letra
                         index: 2,
                         colorBorder: "green",
                         subPetalos: [
@@ -8357,6 +8360,7 @@ const petalos = [
                         iconCenter: "simbolo6",
                         titlePage: "CONSTELACIONES ANIMALES Y NATURALES",
                         title: "D",
+                        pdfTitlePage: true, // el PDF muestra el titlePage (ej. ORÍGENES ESTELARES Y CÓSMICOS) en lugar de la letra
                         index: 3,
                         colorBorder: "yellow",
                         subPetalos: [
@@ -8377,6 +8381,7 @@ const petalos = [
                         iconCenter: "simbolo6",
                         titlePage: "INSTRUMENTOS, ESPACIOS Y GEOMETRÍAS CELESTES",
                         title: "E",
+                        pdfTitlePage: true, // el PDF muestra el titlePage (ej. ORÍGENES ESTELARES Y CÓSMICOS) en lugar de la letra
                         index: 4,
                         colorBorder: "purple",
                         subPetalos: [
@@ -9013,6 +9018,27 @@ const petalos = [
 
 
 ]
+
+// ── CAJA MÁGICA ────────────────────────────────────────────────────
+// Cada Quantum tiene una página "Caja mágica": un formulario (título, subtítulo y texto) para agregar información
+// propia. NO es una opción de la rueda: se abre desde el botón "Caja mágica" del panel lateral, con la caja del
+// Quantum en el que se está. En el PDF sale al final de la sección del Quantum (ver cajaMagica en pdf-email.js).
+// Va como último hijo del Quantum (con el número siguiente) para que el PDF la ordene al final de su sección.
+petalos.forEach((quantum) => {
+    const opciones = quantum.subPetalos;
+    const ultima = opciones[opciones.length - 1];
+    const numero = Number(ultima.linkName.split("/").pop()) + 1;
+    opciones.push({
+        linkName: `${quantum.linkName}/${numero}`,
+        image: quantum.image,
+        iconCenter: quantum.iconCenter,
+        titlePage: quantum.title,
+        title: "Caja mágica",
+        text: "",
+        fieldText: true,
+        cajaMagica: true, // las ruedas no la muestran como opción
+    });
+});
 
 const interferencias = [
 {
