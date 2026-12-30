@@ -1,9 +1,12 @@
-// Apartados que generan su propio PDF (Fertilidad, Conexión con el dinero).
+// Apartados que generan su propio PDF (Fertilidad, Conexión con el dinero, Sanando linajes, Conseguir trabajo...).
+// Sus datos están en static/data-apartados.js, con la misma clave.
 // En el historial funcionan como "ramificar": el marcador ("fertilidad" / "dinero") abre el apartado
 // y el siguiente igual lo cierra. Todo lo que queda entre los dos va al PDF del apartado.
 // Los links de sus páginas son "/fertilidad/..." y "/dinero/..." (con barra, así no se confunden con el marcador).
 
-// icono: logo propio (esfera de abajo a la izquierda y panel derecho). Subir el archivo a esa ruta dentro de /static;
+// icono: logo propio (centro de sus ruedas, esfera de abajo a la izquierda y panel derecho si no tiene sello).
+// sello: imagen redonda de la terapia; si está, es su botón en el panel lateral.
+// Subir el archivo a esa ruta dentro de /static;
 // mientras no exista se muestra ICONO_RESPALDO.
 export const ICONO_RESPALDO = "/genesis-assets/icon_simbolo-interferencias.svg";
 
@@ -16,6 +19,7 @@ export const APARTADOS = {
         ruta: "/fertilidad/",
         archivo: "DEVOLUCION FERTILIDAD",
         icono: "/images/apartados/fertilidad.png",
+        sello: "/images/simbolos/fertilidad/sello.webp",
         color: [0.85, 0.2, 0.55],
     },
     dinero: {
@@ -26,7 +30,74 @@ export const APARTADOS = {
         ruta: "/dinero/",
         archivo: "DEVOLUCION CONEXION CON EL DINERO",
         icono: "/images/apartados/dinero.png",
+        sello: "/images/simbolos/dinero/sello.webp",
         color: [0.75, 0.55, 0],
+    },
+    linajes: {
+        nombre: "Sanando linajes",
+        nombreCorto: "Linajes",
+        etiquetaPanel: "Sanando linajes Génesis",
+        titulo: "SANANDO LINAJES GÉNESIS",
+        ruta: "/linajes/",
+        archivo: "DEVOLUCION SANANDO LINAJES",
+        icono: "/images/apartados/linajes.png",
+        sello: "/images/simbolos/linajes/sello.webp",
+        color: [0.5, 0.25, 0.7],
+    },
+    trabajo: {
+        nombre: "Conseguir trabajo",
+        nombreCorto: "Trabajo",
+        etiquetaPanel: "Conseguir trabajo",
+        titulo: "CONSEGUIR TRABAJO",
+        ruta: "/trabajo/",
+        archivo: "DEVOLUCION CONSEGUIR TRABAJO",
+        icono: "/images/apartados/trabajo.png",
+        sello: "/images/simbolos/trabajo/sello.webp",
+        color: [0.1, 0.4, 0.75],
+    },
+    familiar: {
+        nombre: "Sistema familiar",
+        nombreCorto: "Familiar",
+        etiquetaPanel: "Sistema familiar",
+        titulo: "SISTEMA FAMILIAR",
+        ruta: "/familiar/",
+        archivo: "DEVOLUCION SISTEMA FAMILIAR",
+        icono: "/images/apartados/familiar.png",
+        sello: "/images/simbolos/familiar/sello.webp",
+        color: [0.75, 0.1, 0.4],
+    },
+    infantil: {
+        nombre: "Sistema familiar infantil",
+        nombreCorto: "Infantil",
+        etiquetaPanel: "Sistema familiar infantil",
+        titulo: "SISTEMA FAMILIAR INFANTIL",
+        ruta: "/infantil/",
+        archivo: "DEVOLUCION SISTEMA FAMILIAR INFANTIL",
+        icono: "/images/apartados/infantil.png",
+        sello: "/images/simbolos/infantil/sello.webp",
+        color: [0.85, 0.35, 0],
+    },
+    espacios: {
+        nombre: "Liberación energética de espacios",
+        nombreCorto: "Espacios",
+        etiquetaPanel: "Liberación energética de espacios",
+        titulo: "LIBERACIÓN ENERGÉTICA DE ESPACIOS",
+        ruta: "/espacios/",
+        archivo: "DEVOLUCION LIBERACION ENERGETICA DE ESPACIOS",
+        icono: "/images/apartados/espacios.png",
+        sello: "/images/simbolos/espacios/sello.webp",
+        color: [0, 0.5, 0.45],
+    },
+    plantas: {
+        nombre: "Sanación para plantas",
+        nombreCorto: "Plantas",
+        etiquetaPanel: "Sanación para plantas",
+        titulo: "LECTURA GÉNESIS – PLANTAS",
+        ruta: "/plantas/",
+        archivo: "DEVOLUCION SANACION PARA PLANTAS",
+        icono: "/images/apartados/plantas.png",
+        sello: "/images/simbolos/plantas/sello.webp",
+        color: [0.15, 0.55, 0.2],
     },
 };
 

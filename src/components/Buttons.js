@@ -8,7 +8,7 @@ import { useCorreccion } from "../context/LegadoContext";
 import { useApartado, ApartadoAviso } from "../context/ApartadoContext";
 import SidePanel from "./navigation/SidePanel";
 import { BotonesVolver } from "./navigation/Btn-quantum";
-import historySave, { borrarUltimo, estaRamificando, estaEnLegado, cajaMagicaDe } from "./navigation/History";
+import historySave, { borrarUltimo, estaRamificando, estaEnLegado, cajaMagicaDe, marcarRamificar } from "./navigation/History";
 import { usarIconoRespaldo } from "./apis/apartados";
 import { NavigationPill } from "./navigation/NavigationButtons";
 
@@ -89,17 +89,6 @@ const PI = Math.PI;
 const xPos = (angle, r) => Math.sin((angle * PI) / 180) * r;
 const yPos = (angle, r) => -Math.cos((angle * PI) / 180) * r;
 
-const findPetalo = (petalos, linkName) => {
-  for (let p of petalos) {
-    if (p.linkName === linkName) return p;
-    if (p.subPetalos) {
-      const found = findPetalo(p.subPetalos, linkName);
-      if (found) return found;
-    }
-  }
-  return null;
-};
-
 // ─────────────────────────────────────────────────────────────
 // ANIMATIONS
 // ─────────────────────────────────────────────────────────────
@@ -149,9 +138,10 @@ const centerRingPulse = keyframes`
 // ─────────────────────────────────────────────────────────────
 // ESFERA PÉTALO
 // ─────────────────────────────────────────────────────────────
-const PetaloSphere = ({ colorBorder, size = 138, label, onClick, isNumber, numberText, isSmallText, flashColor, glowColor, softGlow, textoGrande }) => {
+// imagen: la esfera es esa imagen (ej. oraciones), sin texto ni ícono
+const PetaloSphere = ({ colorBorder, size = 138, label, onClick, isNumber, numberText, isSmallText, flashColor, glowColor, softGlow, textoGrande, imagen }) => {
   const color = isNumber ? getColorFromNumber(numberText) : getColorFromBorder(colorBorder);
-  const sphereSrc = isNumber ? SPHERE_NUM[numberText] : SPHERE_PETALO[colorBorder];
+  const sphereSrc = imagen || (isNumber ? SPHERE_NUM[numberText] : SPHERE_PETALO[colorBorder]);
   const iconSrc = !isNumber && !isSmallText ? SPHERE_ICON[colorBorder] : null;
 
   return (
@@ -182,30 +172,33 @@ const PetaloSphere = ({ colorBorder, size = 138, label, onClick, isNumber, numbe
 // ESFERA CENTRAL
 // ─────────────────────────────────────────────────────────────
 // logoApartado: el ícono es el logo de Fertilidad / Dinero (sin deformar y con respaldo si todavía no se subió)
-const CenterSphere = ({ size = 250, onClick, title, centerIcon, centerSphere, subtitle, circuloBase, logoApartado }) => (
+// imagen: un sello que ya trae su nombre (Árbol genealógico, Oraciones sagradas) ocupa todo el centro
+const CenterSphere = ({ size = 250, onClick, title, centerIcon, centerSphere, subtitle, circuloBase, logoApartado, imagen }) => (
   <CenterOuter onClick={onClick} $circuloBase={circuloBase}>
     <CenterWrap $size={size}>
       <CenterHalo $size={size} />
-      <SphereLayer src={CENTER_RING_1} alt="" style={{
-        position: "absolute", top: "-1.64%", left: "-1.64%",
-        width: "103.3%", height: "103.3%",
-        pointerEvents: "none", zIndex: 1,
-      }} />
-      <SphereLayer src={centerSphere} alt="" style={{
-        position: "absolute", top: "-8.31%", left: "-8.31%",
-        width: "116.62%", height: "116.62%",
-        pointerEvents: "none", zIndex: 2,
-      }} />
-      <SphereLayer src={CENTER_RING_2} alt="" style={{
-        position: "absolute", top: "13%", left: "13%",
-        width: "74%", height: "74%",
-        pointerEvents: "none", zIndex: 3,
-      }} />
-      <CenterInner>
-        <HomeIcon src={centerIcon} alt="center" $logo={logoApartado} onError={logoApartado ? usarIconoRespaldo : undefined} />
-        <CenterLabel>{title}</CenterLabel>
-        {subtitle && <CenterSubtitle>{subtitle}</CenterSubtitle>}
-      </CenterInner>
+      {imagen ? <SphereLayer src={imagen} alt={title} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", zIndex: 1 }} /> : <>
+        <SphereLayer src={CENTER_RING_1} alt="" style={{
+          position: "absolute", top: "-1.64%", left: "-1.64%",
+          width: "103.3%", height: "103.3%",
+          pointerEvents: "none", zIndex: 1,
+        }} />
+        <SphereLayer src={centerSphere} alt="" style={{
+          position: "absolute", top: "-8.31%", left: "-8.31%",
+          width: "116.62%", height: "116.62%",
+          pointerEvents: "none", zIndex: 2,
+        }} />
+        <SphereLayer src={CENTER_RING_2} alt="" style={{
+          position: "absolute", top: "13%", left: "13%",
+          width: "74%", height: "74%",
+          pointerEvents: "none", zIndex: 3,
+        }} />
+        <CenterInner>
+          <HomeIcon src={centerIcon} alt="center" $logo={logoApartado} onError={logoApartado ? usarIconoRespaldo : undefined} />
+          <CenterLabel>{title}</CenterLabel>
+          {subtitle && <CenterSubtitle>{subtitle}</CenterSubtitle>}
+        </CenterInner>
+      </>}
     </CenterWrap>
   </CenterOuter>
 );
@@ -215,7 +208,9 @@ const CenterSphere = ({ size = 250, onClick, title, centerIcon, centerSphere, su
 // ─────────────────────────────────────────────────────────────
 // enApartado: rueda de Fertilidad / Dinero -> letra más grande en las esferas, logo en el centro y Quantum Raíz abajo
 // sinBotonesVolver: no muestra la caja de abajo a la izquierda (ruedas de interferencias)
-const Buttons = ({ petalos, bigButtonTitle, centerIcon, centerSphere, circuloBase, onClick, noNumber, subtitle, flashColor, glowColor, softGlow, enApartado = false, sinBotonesVolver = false }) => {
+// conQuantum: muestra Quantum Raíz abajo (apartados por defecto; también el árbol genealógico)
+// onCenterClick: qué hace el centro (y Enter); por defecto va a Quantum Raíz
+const Buttons = ({ petalos, bigButtonTitle, centerIcon, centerSphere, centerImage, circuloBase, onClick, noNumber, subtitle, flashColor, glowColor, softGlow, enApartado = false, conQuantum = enApartado, sinBotonesVolver = false, onCenterClick = () => navigate("/circulo-base") }) => {
   const [showAlertRamificar, setShowAlertRamificar] = useState(false);
   const [showAlertBorrar, setShowAlertBorrar] = useState(false);
   const [showAlertCorreccion, setShowAlertCorreccion] = useState(false);
@@ -250,21 +245,7 @@ const Buttons = ({ petalos, bigButtonTitle, centerIcon, centerSphere, circuloBas
     setShowAlertRamificar(true);
     setTimeout(() => setShowAlertRamificar(false), 4000);
 
-    const ramificarCount = history.filter(item => item === "ramificar").length;
-    // abrir: se inserta 2-3 pasos atrás; con menos de 2 pasos (ej. recién activada una terapia) se agrega al final
-    if (ramificarCount % 2 === 0 && history.length >= 2) {
-      const linkPetaloDosAtras = history[history.length - 2]
-        .replace('/circulo-base/', '').replace(/^\//, '');
-      const petaloDosAtras = findPetalo(petalos, linkPetaloDosAtras.split(':')[0] || linkPetaloDosAtras);
-      if (petaloDosAtras && petaloDosAtras.title.length === 1)
-        history.splice(history.length - 3, 0, "ramificar");
-      else
-        history.splice(history.length - 2, 0, "ramificar");
-    } else {
-      if (history.length === 0 || history[history.length - 1] !== "ramificar")
-        history.push("ramificar");
-    }
-    localStorage.setItem("history", JSON.stringify(history));
+    localStorage.setItem("history", JSON.stringify(marcarRamificar(history)));
   };
 
   // borra el último recorrido completo (o deshace el último botón) y actualiza los carteles según lo que quedó
@@ -278,7 +259,7 @@ const Buttons = ({ petalos, bigButtonTitle, centerIcon, centerSphere, circuloBas
   };
 
   const handlePDF = () => descargarPDF().then(() => console.log("PDF CREADO CORRECTAMENTE"));
-  const irAOracionesSinBorrar = () => navigate("/intro-text5D");
+  const irAOracionesSinBorrar = () => navigate("/oraciones");
   const iniciarSesionNueva = () => {
     localStorage.removeItem("paciente");
     localStorage.removeItem("dob");
@@ -342,7 +323,7 @@ const Buttons = ({ petalos, bigButtonTitle, centerIcon, centerSphere, circuloBas
         switch (event.key) {
           case 'ArrowLeft': navigate(-1); break;
           case 'ArrowRight': navigate(+1); break;
-          case 'Enter': navigate("/circulo-base"); break;
+          case 'Enter': onCenterClick(); break;
           default:
             if (/^[0-9]$/.test(event.key)) onClick(parseInt(event.key));
             break;
@@ -383,10 +364,11 @@ const Buttons = ({ petalos, bigButtonTitle, centerIcon, centerSphere, circuloBas
           {/* Botón central */}
           <CenterSphere
             size={CENTER_SIZE}
-            onClick={() => navigate("/circulo-base")}
+            onClick={onCenterClick}
             title={bigButtonTitle}
             centerIcon={centerIcon}
             centerSphere={centerSphere}
+            imagen={centerImage}
             logoApartado={enApartado}
             subtitle={subtitle}
             circuloBase={circuloBase}
@@ -437,8 +419,9 @@ const Buttons = ({ petalos, bigButtonTitle, centerIcon, centerSphere, circuloBas
               <PetaloWrapper key={petalo.index} $angle={angle} $radius={ORBIT_RADIUS}>
                 <PetaloSphere
                   colorBorder={petalo.colorBorder}
-                  size={SPHERE_SIZE_NUM}
-                  isSmallText
+                  size={petalo.imageBody ? SPHERE_SIZE : SPHERE_SIZE_NUM}
+                  imagen={petalo.imageBody && `/images/simbolos/${petalo.imageBody}`}
+                  isSmallText={!petalo.imageBody}
                   textoGrande={enApartado}
                   numberText={petalo.label || petalo.title}
                   onClick={() => handlePetaloClick(petalo.index + 1)}
@@ -462,7 +445,7 @@ const Buttons = ({ petalos, bigButtonTitle, centerIcon, centerSphere, circuloBas
 
       {/* ── ABAJO A LA IZQUIERDA: Quantum Raíz + esfera del apartado activo ── */}
       {/* circuloBase: esta pantalla es Quantum Raíz, su botón no hace falta */}
-      {!sinBotonesVolver && <BotonesVolver conQuantum={enApartado} enApartado={enApartado} enQuantumRaiz={circuloBase} />}
+      {!sinBotonesVolver && <BotonesVolver conQuantum={conQuantum} enApartado={enApartado} enQuantumRaiz={circuloBase} />}
 
       {/* ── PANEL LATERAL ── */}
       <SidePanel

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import logoImg from "../images/logo.png";
 import { navigate } from "gatsby";
 import styled, { keyframes } from "styled-components";
@@ -12,16 +12,14 @@ const fadeSlide = keyframes`
 
 /*
   STEPS:
-  0 → Génesis 5D (aviso)         — sin dots
-  1 → Oraciones apertura/cierre  — dot 1
-  2 → Oración chamánica          — dot 2
-  3 → Ho'oponopono + nombre/DOB  — dot 3
-  4 → Conexión paciente + probl. — dot 4 → "Activar conexión"
+  0 → Génesis 5D (aviso)         — sin dots → rueda de oraciones (/oraciones)
+  1 → Ho'oponopono + nombre/DOB  — dot 1 (al volver de /oraciones con "Continuar")
+  2 → Conexión paciente + probl. — dot 2 → "Activar conexión"
 */
-const TOTAL_STEPS = 4;
+const TOTAL_STEPS = 2;
 
-const V2 = () => {
-  const [step,      setStep]      = useState(0);
+const V2 = ({ location }) => {
+  const [step,      setStep]      = useState(location.state?.paso || 0);
   const [paciente,  setPaciente]  = useState("");
   const [dob,       setDob]       = useState({ day: "", month: "", year: "" });
   const [problems,  setProblems]  = useState(["", ""]);
@@ -32,12 +30,7 @@ const V2 = () => {
   const [modoSesion, setModoSesion] = useState(false);
   
   useEffect(() => {
-    const hayPaciente = !!localStorage.getItem("paciente");
-
-    if (hayPaciente) {
-      setModoSesion(true);
-      setStep(1); // o al step que quieras
-    }
+    if (localStorage.getItem("paciente")) setModoSesion(true);
   }, []);
 
   useEffect(() => {
@@ -74,16 +67,17 @@ const V2 = () => {
 
   const handleBack = () => {
     if (step === 0) navigate("/");
+    else if (step === 1) navigate("/oraciones");
     else setStep((s) => s - 1);
   };
 
   const handleNext = () => {
   if (step === 0) {
-    setStep(1);
+    navigate("/oraciones");
     return;
   }
 
-  if (!modoSesion && step === 3) {
+  if (step === 1) {
     if (!paciente.trim() || !dob.day || !dob.month || !dob.year) {
       setErrorPaciente(true);
       return;
@@ -92,11 +86,6 @@ const V2 = () => {
   }
 
   if (step === TOTAL_STEPS) {
-    if (modoSesion) {
-      navigate("/interferencias");
-      return;
-    }
-
     if (!problems.some((p) => p && p.trim())) {
       setErrorProblems(true);
       return;
@@ -116,9 +105,7 @@ const V2 = () => {
   setStep((s) => s + 1);
 };
 
-  const btnLabel =
-    step === 0           ? "Aceptar y continuar" :
-    step === TOTAL_STEPS ? "Activar conexión"     : "Continuar";
+  const btnLabel = step === TOTAL_STEPS ? "Activar conexión" : "Continuar";
 
   return (
     <LoginCheck>
@@ -152,28 +139,26 @@ const V2 = () => {
 
 
           {step === 0 && <SlideInicio />}
-          {step === 1 && <SlideApertura />}
-          {step === 2 && <SlideChamanica />}
-          {step === 3 && (
+          {step === 1 && (
             <SlidePaciente
               paciente={paciente} setPaciente={setPaciente}
               dob={dob}           setDob={setDob}
               setFocused={setFocused}
               errorPaciente={errorPaciente}
-              modoSesion={modoSesion}
             />
           )}
-          {step === 4 && (
+          {step === 2 && (
             <SlideProblematicas
               problems={problems} setProblems={setProblems}
               setFocused={setFocused}
               errorProblems={errorProblems}
-              modoSesion={modoSesion}
             />
           )}
 
           <FooterRow>
-            <ContinueBtn onClick={handleNext}>{btnLabel}</ContinueBtn>
+            {step === 0
+              ? <BotonPortal onClick={handleNext} />
+              : <ContinueBtn onClick={handleNext}>{btnLabel}</ContinueBtn>}
           </FooterRow>
         </Card>
         </CardArea>
@@ -183,6 +168,80 @@ const V2 = () => {
 };
 
 export default V2;
+
+/* ══════════════════════════════════════════════
+   BOTÓN DEL PORTAL (paso 0)
+   En hover salen rayos del borde de la píldora: cada destello tiene otra forma (zigzag con ramas),
+   los anteriores se apagan de a poco y a veces no hay descarga, como la electricidad real.
+══════════════════════════════════════════════ */
+const COLORES_RAYO = ["#ff4fd8", "#c44dff", "#5b7cff", "#4fd8ff"];
+
+// puntos de un rayo entre dos extremos: se corre el punto medio al azar y se repite en cada mitad
+const zigzag = (x1, y1, x2, y2, desvio, puntos = [[x1, y1]]) => {
+  if (desvio < 2) { puntos.push([x2, y2]); return puntos; }
+  const mx = (x1 + x2) / 2 + (Math.random() - 0.5) * desvio;
+  const my = (y1 + y2) / 2 + (Math.random() - 0.5) * desvio;
+  zigzag(x1, y1, mx, my, desvio / 2, puntos);
+  return zigzag(mx, my, x2, y2, desvio / 2, puntos);
+};
+
+// halo de color y núcleo blanco
+const dibujarRayo = (ctx, puntos, color, ancho) => {
+  ctx.beginPath();
+  puntos.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+  ctx.shadowColor = color;
+  ctx.shadowBlur = 14;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = ancho * 2.5;
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = "#fff";
+  ctx.lineWidth = ancho;
+  ctx.stroke();
+};
+
+const BotonPortal = ({ onClick }) => {
+  const [activo, setActivo] = useState(false);
+  const canvasRef = useRef(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const ctx = canvas.getContext("2d");
+    const w = canvas.clientWidth, h = canvas.clientHeight, dpr = window.devicePixelRatio || 1;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    ctx.scale(dpr, dpr);
+    if (!activo) return;
+    // el canvas va de -45% a 145% del alto del botón: la píldora queda entre el 27% y el 73%
+    const bordeArriba = h * 0.27, bordeAbajo = h * 0.73;
+    const id = setInterval(() => {
+      ctx.globalCompositeOperation = "destination-out"; // los rayos anteriores se apagan
+      ctx.fillStyle = "rgba(0, 0, 0, 0.4)";
+      ctx.fillRect(0, 0, w, h);
+      ctx.globalCompositeOperation = "lighter";
+      if (Math.random() < 0.3) return; // pausa entre descargas
+      for (let i = 0; i < 1 + Math.random() * 3; i++) {
+        const arriba = Math.random() < 0.5;
+        const x = w * (0.12 + Math.random() * 0.76);
+        const y = arriba ? bordeArriba : bordeAbajo;
+        const fin = [x + (Math.random() - 0.5) * w * 0.25, arriba ? 0 : h];
+        const color = COLORES_RAYO[Math.floor(Math.random() * COLORES_RAYO.length)];
+        const rayo = zigzag(x, y, fin[0], fin[1], h * 0.35);
+        dibujarRayo(ctx, rayo, color, 1.2);
+        const [bx, by] = rayo[Math.floor(rayo.length / 3)]; // una rama corta desde el primer tercio
+        dibujarRayo(ctx, zigzag(bx, by, bx + (Math.random() - 0.5) * w * 0.15, (by + fin[1]) / 2, h * 0.2), color, 0.6);
+      }
+    }, 60);
+    return () => clearInterval(id);
+  }, [activo]);
+
+  return (
+    <PortalBtn onClick={onClick} onMouseEnter={() => setActivo(true)} onMouseLeave={() => setActivo(false)}>
+      <RayosCanvas ref={canvasRef} />
+      <img src="/images/boton-portal-genesis5d.webp" alt="Ingresar al portal Génesis 5D" />
+    </PortalBtn>
+  );
+};
 
 /* ══════════════════════════════════════════════
    SLIDES
@@ -216,46 +275,7 @@ const SlideInicio = () => (
   </IntroWrapper>
 );
 
-const SlideApertura = () => (
-  <PrayerWrapper>
-    <MainTitle>Espacio de oraciones</MainTitle>
-    <SectionTitle>ORACIÓN PARA ABRIR ESPACIO SAGRADO</SectionTitle>
-    <PrayerText>
-      Querido padre celestial, te pido que extiendas tu escudo de protección en cada rincón de
-      este espacio dedicado a la sanación y al amor incondicional. Coloca tu guarda y custodia a
-      todos los seres de luz que me acompañan: energías positivas, maestros ascendidos, ángeles
-      guardianes, guías angelicales, arcángeles, serafines, querubines, la protección del amado
-      concilio del Espíritu Santo que me guía, la presencia de la madre María que me asiste y la
-      sabiduría de Jesús que me inspira, Amén.
-    </PrayerText>
-    <SectionTitle style={{ marginTop: 28 }}>ORACIÓN PARA CERRAR ESPACIO SAGRADO</SectionTitle>
-    <PrayerText>
-      Doy gracias de manera infinita a mi Comité de Yo Superior, a mi ser espiritual y los seres
-      que estuvieron en este día de sanación, por este sagrado servicio de evolución y
-      transformación. En este momento, cierro amorosamente los archivos Akáshicos y las puertas
-      astrales, confiando en la guía divina. Te agradezco Padre por tu presencia constante en mi
-      vida, Madre, por la abundancia que nos ofreces, y al Espíritu Santo por tu elevado servicio.
-      Que la luz del amor y sabiduría continúe guiándonos en este viaje espiritual, Amén.
-    </PrayerText>
-  </PrayerWrapper>
-);
-
-const SlideChamanica = () => (
-  <PrayerWrapper>
-    <MainTitle>Espacio de oraciones</MainTitle>
-    <SectionTitle>ORACION CHAMANICA PARA ABRIR EL ESPACIO SAGRADO</SectionTitle>
-    <PrayerText>A los vientos del Sur, gran serpiente, envuélvenos en tu círculo de luz y amor. Enséñanos a liberarnos del pasado, como tú renuevas tu piel, guíanos por el sendero de la belleza.</PrayerText>
-    <PrayerText>A los vientos del Oeste, Gran Jaguar, ven a proteger este espacio medicinal, rodéanos con tu fuerza. Ven y enséñanos el camino de la paz, para vivir en armonía.</PrayerText>
-    <PrayerText>A los vientos del Norte, Gran colibrí, abuelas y abuelos, antepasados, acérquense para calentar sus manos en nuestro fuego. Susúrrenos con el viento para comunicarse con nosotros. Los honramos a ustedes, que vinieron antes que nosotros, y a aquellos que vendrán después, de los hijos de nuestros hijos.</PrayerText>
-    <PrayerText>A los vientos del Este, Gran Águila, Cóndor, vengan a nosotros desde el lugar donde el sol amanece, protégenos bajo tus alas, muéstranos las montañas que solo nos atrevemos a soñar. Enséñanos a volar, ala con ala, con el gran espíritu.</PrayerText>
-    <PrayerText>Madre Tierra, Pachamama, nos hemos congregado para la sanación de todos tus hijos: el pueblo de las piedras, el reino de las plantas, aquellos de cuatro patas, los de dos patas, los que se deslizan por el suelo, los que tienen aletas, los que tienen pelaje y los que tienen alas. Todos nuestros parientes.</PrayerText>
-    <PrayerText>Padre Sol, Abuela Luna, a las constelaciones de las Estrellas, Gran Espíritu, tú que eres conocido por mil nombres y que eres innombrable. Gracias por abrir este espacio de amor incondicional, haciéndonos uno con el Universo. Y permitirnos entonar el canto de la Vida. Ahó.</PrayerText>
-    <SectionTitle style={{ marginTop: 28 }}>ORACIÓN CHAMÁNICA PARA CERRAR EL ESPACIO SAGRADO</SectionTitle>
-    <PrayerText>Para concluir nuestra terapia al final del día, elevamos nuestro agradecimiento a la Serpiente, el Jaguar, el Colibrí, el Águila, el Cóndor, la Madre Tierra, el Padre Sol y la Abuela Luna, reconociendo su guía espiritual en nuestro viaje interior.</PrayerText>
-  </PrayerWrapper>
-);
-
-const SlidePaciente = ({ paciente, setPaciente, dob, setDob, setFocused,errorPaciente,modoSesion }) => (
+const SlidePaciente = ({ paciente, setPaciente, dob, setDob, setFocused, errorPaciente }) => (
   <PrayerWrapper>
     <MainTitle>Espacio de oraciones</MainTitle>
     <SectionTitle>ORACION DE HO'OPONOPONO PARA INICIO DE SESIÓN</SectionTitle>
@@ -265,36 +285,32 @@ const SlidePaciente = ({ paciente, setPaciente, dob, setDob, setFocused,errorPac
       avanzar, aportando energía sanadora, liberándome y liberándolo/a de toda responsabilidad para
       lograr su evolución. Lo siento, perdóname, te amo, gracias.
     </PrayerText>
-    {!modoSesion && ( 
-      <>
-        <InputCenter>
-          <TextField
-            label="Nombre y apellido"
-            variant="filled"
-            value={paciente}
-            onChange={(e) => setPaciente(e.target.value)}
-            onFocus={() => setFocused(true)}
-            onBlur={() => setFocused(false)}
-            sx={{ ...inputSx, width: "min(380px, 100%)" }}
-          />
-        </InputCenter>
-        <InputLabel>Fecha de nacimiento</InputLabel>
-        <DateRow>
-          <DateInput placeholder="Día"  value={dob.day}   onChange={(e) => setDob((d) => ({ ...d, day:   e.target.value }))} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} />
-          <DateInput placeholder="Mes"  value={dob.month} onChange={(e) => setDob((d) => ({ ...d, month: e.target.value }))} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} />
-          <DateInput $wide placeholder="Año" value={dob.year} onChange={(e) => setDob((d) => ({ ...d, year: e.target.value }))} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} />
-        </DateRow>
-        <Hint $error={errorPaciente}>
-                      {errorPaciente
-          ? "Completar todos los campos para continuar"
-          : "Completar todos los campos para continuar"}
-        </Hint>
-      </>
-      )}
+    <InputCenter>
+      <TextField
+        label="Nombre y apellido"
+        variant="filled"
+        value={paciente}
+        onChange={(e) => setPaciente(e.target.value)}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        sx={{ ...inputSx, width: "min(380px, 100%)" }}
+      />
+    </InputCenter>
+    <InputLabel>Fecha de nacimiento</InputLabel>
+    <DateRow>
+      <DateInput placeholder="Día"  value={dob.day}   onChange={(e) => setDob((d) => ({ ...d, day:   e.target.value }))} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} />
+      <DateInput placeholder="Mes"  value={dob.month} onChange={(e) => setDob((d) => ({ ...d, month: e.target.value }))} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} />
+      <DateInput $wide placeholder="Año" value={dob.year} onChange={(e) => setDob((d) => ({ ...d, year: e.target.value }))} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} />
+    </DateRow>
+    <Hint $error={errorPaciente}>
+                  {errorPaciente
+      ? "Completar todos los campos para continuar"
+      : "Completar todos los campos para continuar"}
+    </Hint>
   </PrayerWrapper>
 );
 
-const SlideProblematicas = ({ problems, setProblems, setFocused, errorProblems,modoSesion }) => (
+const SlideProblematicas = ({ problems, setProblems, setFocused, errorProblems }) => (
   <PrayerWrapper>
     <MainTitle>Espacio de oraciones</MainTitle>
     <SectionTitle>CONEXIÓN CON EL PACIENTE</SectionTitle>
@@ -305,33 +321,29 @@ const SlideProblematicas = ({ problems, setProblems, setFocused, errorProblems,m
       ¿Acepta una sanación inmediata, completa, permitiendo encontrar una mejor versión para su bienestar y crecimiento personal?<br />
       ¿Cuál de estos puntos prioriza el ser de (nombre del consultante) para sanar?
     </PrayerText>
-    {!modoSesion && (
-      <>
-        <ProblemRow>
-          <TextField
-            label="Problemática a tratar"
-            variant="filled"
-            value={problems[0]}
-            onChange={(e) => { const c = [...problems]; c[0] = e.target.value; setProblems(c); }}
-            onFocus={() => setFocused(true)}
-            onBlur={() => setFocused(false)}
-            sx={{ ...inputSx, width: "min(360px, 100%)" }}
-          />
-          <TextField
-            label="Problemática a tratar"
-            variant="filled"
-            value={problems[1]}
-            onChange={(e) => { const c = [...problems]; c[1] = e.target.value; setProblems(c); }}
-            onFocus={() => setFocused(true)}
-            onBlur={() => setFocused(false)}
-            sx={{ ...inputSx, width: "min(360px, 100%)" }}
-          />
-        </ProblemRow>
-        <Hint $error={errorProblems}>
-          {errorProblems ? "Ingresar al menos una problemática." : "Completar todos los campos para continuar"}
-        </Hint>
-      </>
-    )}
+    <ProblemRow>
+      <TextField
+        label="Problemática a tratar"
+        variant="filled"
+        value={problems[0]}
+        onChange={(e) => { const c = [...problems]; c[0] = e.target.value; setProblems(c); }}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        sx={{ ...inputSx, width: "min(360px, 100%)" }}
+      />
+      <TextField
+        label="Problemática a tratar"
+        variant="filled"
+        value={problems[1]}
+        onChange={(e) => { const c = [...problems]; c[1] = e.target.value; setProblems(c); }}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        sx={{ ...inputSx, width: "min(360px, 100%)" }}
+      />
+    </ProblemRow>
+    <Hint $error={errorProblems}>
+      {errorProblems ? "Ingresar al menos una problemática." : "Completar todos los campos para continuar"}
+    </Hint>
   </PrayerWrapper>
 );
 
@@ -642,6 +654,65 @@ const ContinueBtn = styled.button`
   &:hover { background: rgba(255,255,255,0.14); transform: translateY(-1px); }
   &:active { transform: translateY(0); }
   ${sm} { padding: 13px 36px; font-size: 12px; width: 100%; max-width: 320px; }
+`;
+
+// paso 0: botón "Ingresar al portal Génesis 5D" (ver BotonPortal). En hover, detrás de los rayos animados, se enciende
+// de fondo el resplandor de la imagen (rayos-portal-genesis5d.webp, recortada para que su píldora coincida con la del botón).
+const chispazo = keyframes`
+  0%, 100% { opacity: 1; }
+  20% { opacity: 0.55; }
+  35% { opacity: 0.95; }
+  60% { opacity: 0.7; }
+`;
+
+const PortalBtn = styled.button`
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: transform 0.2s;
+
+  img {
+    position: relative; /* encima de los rayos */
+    z-index: 1;
+    display: block;
+    width: 360px; /* el texto de la imagen se lee bien */
+    max-width: 100%;
+    transition: filter 0.2s;
+  }
+
+  &::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: -40%;
+    width: 100%;
+    height: 180%;
+    background: url("/images/rayos-portal-genesis5d.webp") center / 100% 100%;
+    mix-blend-mode: screen; /* el fondo negro de la imagen desaparece */
+    -webkit-mask-image: radial-gradient(ellipse closest-side, #000 55%, transparent);
+    mask-image: radial-gradient(ellipse closest-side, #000 55%, transparent);
+    opacity: 0;
+    transition: opacity 0.25s;
+    pointer-events: none;
+  }
+
+  &:hover {
+    transform: scale(1.02);
+    img { filter: brightness(1.15) drop-shadow(0 0 14px rgba(214, 64, 255, 0.6)); }
+    &::before { opacity: 0.6; animation: ${chispazo} 1.2s infinite; }
+  }
+  &:active { transform: scale(0.99); }
+`;
+
+const RayosCanvas = styled.canvas`
+  position: absolute;
+  left: 0;
+  top: -45%;
+  width: 100%;
+  height: 190%;
+  pointer-events: none;
 `;
 
 const alertFade = keyframes`

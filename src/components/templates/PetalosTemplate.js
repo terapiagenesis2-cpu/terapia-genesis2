@@ -14,7 +14,11 @@ const createdPages = require('../../../../createdPages.json');
 
 const PetalosTemplate = ({ pageContext }) => {
     const [isTextFieldFocused, setIsTextFieldFocused] = useState(false);
-    const { linkName, title, image, iconCenter, noNumber, titlePage, tipo, apartado } = pageContext
+    const { linkName, title, image, iconCenter, imagenCentro, noNumber, titlePage, tipo, apartado } = pageContext
+    // interferencias, oraciones y árbol genealógico: solo se leen, no van al historial (ni al PDF)
+    const soloLectura = ["interferencia", "oracion", "arbol"].includes(tipo);
+    // oraciones: sin sesión cargada se sigue con el Ho'oponopono y los datos del paciente; con sesión, a Quantum Raíz
+    const continuar = () => navigate(localStorage.getItem("paciente") ? "/circulo-base" : "/intro-text5D", { state: { paso: 1 } });
     // la Caja mágica de cada Quantum no es una opción de la rueda: se abre desde el panel lateral
     const subPetalos = pageContext.subPetalos.filter(p => !p.cajaMagica);
     const linksCaja = pageContext.subPetalos.filter(p => p.cajaMagica).map(p => `circulo-base/${p.linkName}`);
@@ -122,6 +126,8 @@ const PetalosTemplate = ({ pageContext }) => {
                         bigButtonTitle={title}
                         centerIcon={apartado ? APARTADOS[apartado].icono : `/genesis-assets/icon_${iconCenter}.svg`}
                         centerSphere={`/genesis-assets/center_${esferaCentral}.svg`}
+                        centerImage={imagenCentro && `/images/simbolos/${imagenCentro}`}
+                        onCenterClick={tipo === "oracion" ? continuar : undefined}
                         subtitle={subtitulo}
                         circuloBase={esCirculoBase}
                         petalos={subPetalos}
@@ -130,7 +136,8 @@ const PetalosTemplate = ({ pageContext }) => {
                         glowColor="#FFFFFF"
                         softGlow
                         enApartado={!!apartado}
-                        sinBotonesVolver={tipo === "interferencia"} // interferencias: antes de círculo base
+                        conQuantum={!!apartado || tipo === "arbol"}
+                        sinBotonesVolver={soloLectura && tipo !== "arbol"} // interferencias / oraciones: antes de círculo base
                         onClick={(number) => {
                             const numberFinal = (input ? ((input * 10) + number) : number);
 
@@ -138,8 +145,8 @@ const PetalosTemplate = ({ pageContext }) => {
                             setTimeout(() => {
                                 setInput((prevInput) => {
                                     const newLink =
-                                        tipo === "interferencia"
-                                            ? `interferencias/${numberFinal}`          // ✅ directo
+                                        soloLectura
+                                            ? `${linkName}/${numberFinal}`             // ✅ directo (interferencias/2, oraciones/2)
                                             : apartado
                                                 ? `${linkName}/${numberFinal}`         // fertilidad / dinero: ruta directa
                                                 : `circulo-base/${linkName}/${numberFinal}`; // lógica original intacta
@@ -151,9 +158,9 @@ const PetalosTemplate = ({ pageContext }) => {
                                     } else if (numberFinal === prevInput) {
                                         const finalPath = "/" + newLink;
 
-                                        // ✅ no guarda interferencias; los apartados solo si su modo está activo
+                                        // ✅ no guarda interferencias ni oraciones; los apartados solo si su modo está activo
                                         // (fuera de sus marcadores no pertenecen a ningún PDF)
-                                        if (tipo !== "interferencia" && (!apartado || modoApartado === apartado)) {
+                                        if (!soloLectura && (!apartado || modoApartado === apartado)) {
                                             historySave(finalPath);
                                         }
 
@@ -164,6 +171,7 @@ const PetalosTemplate = ({ pageContext }) => {
                             }, 500);
                         }}
                     />
+                    {tipo === "oracion" && <ContinuarBtn onClick={continuar}>Continuar</ContinuarBtn>}
 
                 </Container>
             </Overlay>
@@ -222,6 +230,24 @@ const PageTitle = styled(Title)`
   right: 0;
   z-index: 1;
   pointer-events: none;
+`;
+
+// oraciones: abajo a la derecha, mismo estilo que intro-text5D
+const ContinuarBtn = styled.button`
+  position: fixed;
+  right: 40px;
+  bottom: 43px;
+  z-index: 10;
+  padding: 14px 46px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.45);
+  background: rgba(255,255,255,0.08);
+  color: white;
+  text-transform: uppercase;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  &:hover { background: rgba(255,255,255,0.14); }
 `;
 
 const Container = styled.div`

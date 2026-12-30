@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { navigate } from 'gatsby';
 import styled, { keyframes, css } from 'styled-components';
 import { APARTADOS, usarIconoRespaldo } from '../apis/apartados';
 
@@ -16,6 +17,8 @@ const ICON_RAMIF    = "/images/icon_ramificar.png";; // iconos-06 → ramificar
 // Corrección usa tu asset local existente
 const ICON_CORRECCION = "/images/simbolos/correccion2.png";
 const ICON_CAJA = "/images/icon_caja_magica.png"; // cofre con estrellas
+const ICON_ARBOL = "/images/icon_arbol.png";
+const ICON_CARGAS = "/images/icon_cargas.png";
 
 // ─────────────────────────────────────────────────────────────
 // TABS
@@ -34,9 +37,11 @@ const ITEMS = [
   { key: 'ramificar',  label: 'Ramificar',           icon: ICON_RAMIF,      tab: 'Acciones' },
   { key: 'correccion', label: 'Trabajando Legado',   icon: ICON_CORRECCION, tab: 'Acciones' },
   { key: 'caja',       label: 'Caja mágica',         icon: ICON_CAJA,       tab: 'Acciones' }, // la del Quantum actual
+  { key: 'arbol',      label: 'Árbol genealógico',   icon: ICON_ARBOL,      tab: 'Acciones' }, // solo lectura, no va al PDF
+  { key: 'cargas',     label: 'Liberación de cargas', icon: ICON_CARGAS,    tab: 'Acciones' }, // post sesión: solo lectura, no va al PDF
   // Apartados con PDF propio (Fertilidad, Dinero): activan/desactivan el modo (ver ApartadoContext).
   // Nombre y logo salen de src/components/apis/apartados.js
-  ...Object.entries(APARTADOS).map(([key, a]) => ({ key, label: a.etiquetaPanel, icon: a.icono, tab: 'Terapias', apartado: true })),
+  ...Object.entries(APARTADOS).map(([key, a]) => ({ key, label: a.etiquetaPanel, icon: a.sello || a.icono, sello: !!a.sello, tab: 'Terapias', apartado: true })),
 ];
 
 // ─────────────────────────────────────────────────────────────
@@ -98,6 +103,8 @@ const SidePanel = ({
     ramificar:  onRamificar,
     correccion: onCorreccion,
     caja:       onCajaMagica,
+    arbol:      () => navigate('/arbol'), // igual desde cualquier pantalla: no hace falta un prop
+    cargas:     () => navigate('/cargas'),
   };
 
   const handleTabClick = (tab) => {
@@ -160,7 +167,7 @@ const SidePanel = ({
                 }}
                 $active={isActive}
               >
-                <IconWrap>
+                <IconWrap $sello={item.sello}>
                   <img src={item.icon} alt={item.label} onError={item.apartado ? usarIconoRespaldo : undefined} />
                 </IconWrap>
                 <ItemLabel $active={isActive}>
@@ -316,8 +323,8 @@ const Item = styled.li`
 `;
 
 const IconWrap = styled.div`
-  width: 40px;
-  height: 36px;
+  width: ${({ $sello }) => ($sello ? '64px' : '40px')};
+  height: ${({ $sello }) => ($sello ? '64px' : '36px')};
   display: flex;
   align-items: center;
   justify-content: center;
@@ -327,7 +334,7 @@ const IconWrap = styled.div`
     max-width: 100%;
     max-height: 100%;
     object-fit: contain;
-    filter: brightness(0) invert(1);
+    filter: ${({ $sello }) => ($sello ? 'none' : 'brightness(0) invert(1)')}; /* el sello va con sus colores */
     opacity: 0.9;
   }
 `;

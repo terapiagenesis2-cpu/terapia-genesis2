@@ -8,7 +8,6 @@ import { Helmet } from "react-helmet";
 import {Background} from "../Commons";
 import LoginCheck from "../login/LoginCheck";
 import {Alert, TextField} from "@mui/material";
-import {petalos} from "../../../static/data";
 import { bloquesExtraPorPrefijo } from "../../../static/oraciones";
 import { useRamificacion } from "../../context/RamificacionContext"; // Ajustá la ruta si es necesario
 import { useCorreccion } from "../../context/LegadoContext";
@@ -16,7 +15,7 @@ import { useApartado, ApartadoAviso } from "../../context/ApartadoContext";
 import { useLocation } from "@reach/router";
 import { LegadoButton  } from "../navigation/LegadoButton";
 import SidePanel from "../navigation/SidePanel";
-import historySave, { guardarTextoEnHistorial, borrarUltimo, estaRamificando, estaEnLegado, cajaMagicaDe } from "../navigation/History";
+import historySave, { guardarTextoEnHistorial, borrarUltimo, estaRamificando, estaEnLegado, cajaMagicaDe, marcarRamificar } from "../navigation/History";
 
 const FinalPageTemplate = ({ pageContext }) => {
 
@@ -53,27 +52,7 @@ const FinalPageTemplate = ({ pageContext }) => {
         setShowAlertRamificar(true);
         setTimeout(() => setShowAlertRamificar(false), 4000);
 
-        const ramificarCount = history.filter(item => item === "ramificar").length;
-
-        // abrir: se inserta 2-3 pasos atrás; con menos de 2 pasos (ej. recién activada una terapia) se agrega al final
-        if (ramificarCount % 2 === 0 && history.length >= 2) {
-            const linkPetaloDosAtras = history[history.length - 2]
-                .replace('/circulo-base/', '')
-                .replace(/^\//, '');
-
-            const petaloDosAtras = findPetalo(petalos, linkPetaloDosAtras.split(':')[0] || linkPetaloDosAtras);
-
-            if (petaloDosAtras && petaloDosAtras.title.length === 1) {
-                history.splice(history.length - 3, 0, "ramificar");
-            } else {
-                history.splice(history.length - 2, 0, "ramificar");
-            }
-        } else {
-            if (history.length === 0 || history[history.length - 1] !== "ramificar")
-                history.push("ramificar");
-        }
-
-        localStorage.setItem("history", JSON.stringify(history));
+        localStorage.setItem("history", JSON.stringify(marcarRamificar(history)));
     };
 
     // borra el último recorrido completo (o deshace el último botón) y actualiza los carteles según lo que quedó
@@ -86,7 +65,7 @@ const FinalPageTemplate = ({ pageContext }) => {
         sincronizarApartado();
     };
     const handlePDF = () => descargarPDF().then(() => console.log("PDF CREADO CORRECTAMENTE"));
-    const irAOracionesSinBorrar = () => navigate("/intro-text5D");
+    const irAOracionesSinBorrar = () => navigate("/oraciones");
     const iniciarSesionNueva = () => {
         localStorage.removeItem("paciente");
         localStorage.removeItem("dob");
@@ -170,7 +149,7 @@ const FinalPageTemplate = ({ pageContext }) => {
 
 
 
-    const {desc, titleText, image, imageBody, titlePage, separation, separate, fieldText, linkName, subPetalos, cajaMagica, opcionesParaElegir} = pageContext
+    const {desc, titleText, image, imageBody, titlePage, separation, separate, fieldText, linkName, subPetalos, cajaMagica, opcionesParaElegir, bloques} = pageContext
     
     // ✅ Chequea si el TextField debe mostrarse: propio o algún hijo
     // Función recursiva que verifica si un pétalo o cualquiera de sus subPetalos
@@ -324,6 +303,14 @@ const FinalPageTemplate = ({ pageContext }) => {
                                     ))}
                                 </Opciones>
                             ) : separation ? textComponents
+                                : bloques ? bloques.map(bloque => ( // oraciones: apertura y cierre
+                                    <Bloque key={bloque.titulo}>
+                                        <ResponsiveText scale={0.6} color={color} bold>{bloque.titulo}</ResponsiveText>
+                                        {bloque.parrafos.map(parrafo => (
+                                            <ExtraInfoText key={parrafo} scale={0.5} color={color} style={{ marginTop: "15px", lineHeight: 1.6 }}>{parrafo}</ExtraInfoText>
+                                        ))}
+                                    </Bloque>
+                                ))
                                 : !separate && <Text scale={0.5} color={color}>{desc}</Text>}
 
                             {hasFieldText && (
@@ -391,7 +378,8 @@ const FinalPageTemplate = ({ pageContext }) => {
                     </NavContainer>
 
                     {/* Quantum Raíz (+ esfera para volver al apartado, salvo en sus preguntas y en interferencias) */}
-                    <BotonesVolver enApartado={!!pageContext.apartado || pageContext.tipo === "interferencia"}/>
+                    {/* oraciones: no, porque al inicio todavía no hay paciente cargado */}
+                    {pageContext.tipo !== "oracion" && <BotonesVolver enApartado={!!pageContext.apartado || ["interferencia", "arbol"].includes(pageContext.tipo)}/>}
 
                 </Content>
                 
@@ -418,19 +406,6 @@ const FinalPageTemplate = ({ pageContext }) => {
         </PageContainer>
     </LoginCheck>
 }
-
-const findPetalo = (petalos, linkName) => {
-    for (let petalo of petalos) {
-        if (petalo.linkName === linkName) {
-            return petalo;
-        }
-        if (petalo.subPetalos) {
-            const encontrado = findPetalo(petalo.subPetalos, linkName);
-            if (encontrado) return encontrado;
-        }
-    }
-    return null;
-};
 
 const getColorWithFuente = (link) => {
     
@@ -538,6 +513,11 @@ const ExtraBlock = styled.div`
 
 const ExtraInfoText = styled(ResponsiveText)`
   display: block;
+`;
+
+// oraciones: apertura y cierre
+const Bloque = styled.div`
+  margin-top: 40px;
 `;
 
 const Content = styled.div`

@@ -1,12 +1,9 @@
 import 'firebase/auth';
 import { petalos } from "../../../static/data";
-import { fertilidad } from "../../../static/data-fertilidad";
-import { dinero } from "../../../static/data-dinero";
+import DATOS_APARTADO from "../../../static/data-apartados";
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import watermarkImg from "../../../static/images/LOGO GENESIS_OSCURO..png";
 import { APARTADOS, apartadoDelLink, crearRepartidorDeRamas, leerHistorial, separarHistorial, tieneContenidoCirculoBase } from "./apartados";
-
-const DATOS_APARTADO = { fertilidad, dinero };
 
 // ── ESPACIADO DEL PDF ──────────────────────────────────────────────
 // `y` siempre apunta a la línea base del PRÓXIMO renglón (último renglón - LINE).
@@ -30,6 +27,7 @@ const GAP = {
     legado: 12,  // SANANDO / REPARANDO / REVIVIENDO, HEREDADO DE
     mark: 22,    // DESDE/HASTA AQUI..., ramificaciones
     image: 10,
+    vida: 30,    // "VIDA PASADA 1", "VIDA PASADA 2"…
 };
 
 // excepciones según el bloque anterior (ej: el hijo va más cerca de su título que de sus hermanos)
@@ -43,6 +41,7 @@ const GAP_TRAS = {
     legado: { legado: 14 },
     mark: { default: 16 },
     separador: { default: 0 },
+    vida: { default: 8 }, // el primer bloque de la vida va pegado a su título
 };
 
 let prevBloque = null; // tipo del último bloque dibujado
@@ -61,7 +60,7 @@ const altoParrafo = (renglones, salto = 0) => renglones ? salto + LINE * (Math.m
 // si debajo hay pétalos con imagen (reiki, arcanos), el título necesita lugar también para la primera imagen
 const tieneImagen = (petalo) => !!petalo.imageBody || (petalo.subPetalos || []).some(tieneImagen);
 
-// historial: los links que van a este PDF. apartado: null = PDF normal (círculo base), o "fertilidad" / "dinero".
+// historial: los links que van a este PDF. apartado: null = PDF normal (círculo base), o la clave de un apartado (ver APARTADOS).
 const createAndSendPDF = async (historial, apartado = null) => {
     const existingPdfBytes = await loadPDF();
     const pdfDoc = await PDFDocument.load(existingPdfBytes);
@@ -70,7 +69,6 @@ const createAndSendPDF = async (historial, apartado = null) => {
     const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
     const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
     const maxWidth = page.getSize().width - 30;
-    let now = new Date();
 
     // Marca de agua
     const watermarkBytes = await fetch(watermarkImg).then(r => r.arrayBuffer());
@@ -94,9 +92,7 @@ const createAndSendPDF = async (historial, apartado = null) => {
     });
     };
 
-    // 👉 Marca de agua en todas las páginas existentes del template
-    pdfDoc.getPages().forEach(p => aplicarMarcaDeAguaEnPagina(p, 0.10));
-
+    // las páginas de la plantilla ya traen su marca de agua
     // 👉 Helper para crear SIEMPRE páginas nuevas con marca de agua
     const addWatermarkedPage = () => {
         const p = pdfDoc.addPage([595, 842]);
@@ -105,42 +101,33 @@ const createAndSendPDF = async (historial, apartado = null) => {
     };
 
 
-    let options = {
-        timeZone: 'America/Argentina/Buenos_Aires',
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-    };
+    // ── PORTADA (plantilla.pdf: portada + "Acerca de esta devolución") ──
+    // Los datos van en la columna clara de la tabla, tapando los textos de ejemplo de la plantilla.
+    const COLUMNA = { x: 297.7, ancho: 240.85, texto: 308.75 };
+    const anchoDato = COLUMNA.ancho - 2 * (COLUMNA.texto - COLUMNA.x);
+    const colorDato = rgb(0.2, 0.06, 0.26);
+    page.drawRectangle({ x: COLUMNA.x, y: 430.69, width: COLUMNA.ancho, height: 139.7, color: rgb(0.9725, 0.9608, 0.9804) });
 
-    let formattedDate = new Intl.DateTimeFormat('es-AR', options).format(now);
-
-    page.drawText(formattedDate, {
-        x: 150,
-        y: 622,
-        size: 15,
-        color: rgb(0, 0, 0),
-        font: font,
+    // el paciente se guarda como "Nombre Apellido (dd/mm/aaaa)"
+    const [, nombre, nacimiento = ""] = (localStorage.getItem("paciente") || "").match(/^(.*?)(?: \((.*)\))?$/);
+    const fechaSesion = new Intl.DateTimeFormat('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date());
+    // un renglón por dato (se achica si no entra)
+    [[nombre, 549.29], [nacimiento, 516.69], [fechaSesion, 486.69]].forEach(([dato, yDato]) => {
+        const texto = limpiarTexto(dato, font);
+        const size = Math.min(11, 11 * anchoDato / font.widthOfTextAtSize(texto || " ", 11));
+        page.drawText(texto, { x: COLUMNA.texto, y: yDato, size, font, color: colorDato });
     });
-
-    page.drawText(limpiarTexto(localStorage.getItem("paciente"), font), {
-        x: 122,
-        y: 589,
-        size: 15,
-        color: rgb(0, 0, 0),
-        font: font,
-    });
-
-    let yProblems = 542;
-
-    for (const problem of problems) {
-        page.drawText(limpiarTexto("- " + problem, font), {
-            x: 30,
-            y: yProblems,
-            size: 14,
-            color: rgb(0, 0, 0),
-        });
-        yProblems = yProblems - 18;
-    }
+    // motivo: las problemáticas, centradas en su celda (45pt de alto); la letra se achica hasta que entren
+    const motivo = limpiarTexto(problems.join(", "), font);
+    const renglonesMotivo = (size) => wrapText(motivo, anchoDato, font, size).split("\n");
+    let sizeMotivo = 11;
+    while (sizeMotivo > 7 && renglonesMotivo(sizeMotivo).length * (sizeMotivo + 2) > 40) sizeMotivo -= 0.5;
+    const renglones = renglonesMotivo(sizeMotivo);
+    const interlineado = sizeMotivo + 2;
+    renglones.forEach((renglon, i) => page.drawText(renglon, {
+        x: COLUMNA.texto, y: 453.2 + (renglones.length - 1) * interlineado / 2 - sizeMotivo * 0.35 - i * interlineado,
+        size: sizeMotivo, font, color: colorDato,
+    }));
 
     let y = TOP_Y;
     let currentPage = addWatermarkedPage();
@@ -458,6 +445,38 @@ const textPetalo = async (petalo, currentPage, y, pdfDoc, maxWidth, font, fontBo
                 }
             }
             prevBloque = 'text';
+        }
+        return { y, currentPage };
+    }
+
+    // Vidas pasadas: título de cada vida ("VIDA PASADA 2"), con una línea que la separa de la anterior
+    if (petalo.vidaTitulo) {
+        // el título de la vida va en la misma página que su primer bloque (RECREACION: año, sexo, edad)
+        iniciarBloque('vida', LINE * 7 + (petalo.primera ? 0 : 14));
+        if (!petalo.primera) {
+            currentPage.drawLine({ start: { x: 22, y: y + 14 }, end: { x: currentPage.getSize().width - 22, y: y + 14 }, thickness: 0.5, color: rgb(0.6, 0.6, 0.6) });
+            y -= 14;
+        }
+        currentPage.drawText(petalo.vidaTitulo, { x: 22, y, size: 14, color: rgb(0, 0.55, 0.75), font: fontBold });
+        siguienteRenglon();
+        return { y, currentPage };
+    }
+
+    // Vidas pasadas: un bloque por título con sus opciones en viñetas (INDIVIDUOS INVOLUCRADOS: - MADRE - ESPOSO)
+    if (petalo.vidaGrupo) {
+        const renglones = petalo.renglones.map(r => wrapText(`- ${r}`, maxWidth, font, 12).split('\n'));
+        // el título no queda solo al pie: los bloques cortos (hasta 6 renglones) van enteros en la misma página,
+        // los largos necesitan lugar al menos para la primera viñeta
+        const total = renglones.flat().length;
+        iniciarBloque('title', !total ? 0 : total <= 6 ? LINE + GAP.bullet + (total - 1) * (LINE + GAP_TRAS.bullet.bullet) : LINE + GAP.bullet);
+        currentPage.drawText(limpiarTexto(`${petalo.title}:`, fontBold), { x: 22, y, size: 12, color: rgb(0, 0, 0), font: fontBold });
+        siguienteRenglon();
+        for (const lineas of renglones) {
+            iniciarBloque('bullet', altoParrafo(lineas.length));
+            for (const line of lineas) {
+                currentPage.drawText(line, { x: 22, y, size: 12, color: rgb(0, 0, 0), font });
+                siguienteRenglon();
+            }
         }
         return { y, currentPage };
     }
@@ -889,7 +908,8 @@ const getListOfPetalos = (historial) => {
             if (
                 idx !== -1 &&         // ya existe ese pétalo en el array
                 p.textField &&        // viene nuevo texto
-                !enCorreccion         // (si querés acumular también en corrección, quitá esta condición)
+                !enCorreccion &&      // (si querés acumular también en corrección, quitá esta condición)
+                !key.includes("petalo-5/13") // vidas pasadas: cada vida va por separado, no se junta con la anterior
             ) {
                 // ✅ MERGE en vez de reemplazar/borrar
                 const prev = petalosArray[idx];
@@ -983,10 +1003,63 @@ const getListOfPetalos = (historial) => {
         });
     }
 
+    petalosArray = agruparVidasPasadas(petalosArray);
+    ramifiArray = agruparVidasPasadas(ramifiArray);
+
     console.log("HISTORIAL", petalosArray);
     console.log("RAMIFICACIONES", ramifiArray);
     return { petalosArray, ramifiArray };
 }
+
+// ── VIDAS PASADAS (petalo-5/13): cada vida va por separado ("VIDA PASADA 1", "VIDA PASADA 2"…) y dentro de
+// cada vida las opciones del mismo título se juntan en un solo bloque con viñetas:
+//   INDIVIDUOS INVOLUCRADOS:  - MADRE  - ESPOSO
+// Una vida empieza en "RECREACION DE VIDAS PASADAS" (petalo-5/13/1) y sigue mientras haya pasos de petalo-5/13/...
+const esPasoDeVida = (p) => (p.linkName || "").startsWith("petalo-5/13/");
+const separarRenglones = (texto) => (texto || "").split(/\n|:/).map(l => l.trim()).filter(Boolean);
+
+const renglonesDeVida = (p) => {
+    if (p.onlyTitleP) return { titulo: p.titlePage, renglones: separarRenglones(p.textField) };
+    if (p.onlyT) return { titulo: p.title, renglones: p.textField ? separarRenglones(p.textField) : [p.text] };
+    return { titulo: p.title, renglones: [p.text, ...separarRenglones(p.textField)].filter(Boolean) };
+};
+
+const agruparVidasPasadas = (lista) => {
+    // 1) partir en vidas
+    const resultado = [];
+    const vidas = [];
+    let vidaActual = null;
+    lista.forEach(p => {
+        if (!esPasoDeVida(p)) {
+            vidaActual = null;
+            resultado.push(p);
+            return;
+        }
+        if (!vidaActual || p.linkName === "petalo-5/13/1") {
+            vidaActual = { pasos: [] };
+            vidas.push(vidaActual);
+            resultado.push(vidaActual); // se reemplaza abajo por sus bloques
+        }
+        vidaActual.pasos.push(p);
+    });
+    if (!vidas.length) return lista;
+
+    // 2) cada vida: título numerado (si hay más de una) + un bloque por título, en el orden en que aparecieron
+    return resultado.flatMap(item => {
+        if (!item.pasos) return [item];
+        const grupos = [];
+        item.pasos
+            .filter(p => !(p.subPetalos && p.subPetalos.length)) // B, C, D… son solo navegación, no se imprimen
+            .forEach(p => {
+                const { titulo, renglones } = renglonesDeVida(p);
+                const grupo = grupos.find(g => g.title === titulo);
+                if (grupo) grupo.renglones.push(...renglones);
+                else grupos.push({ linkName: p.linkName, title: titulo, renglones: [...renglones], vidaGrupo: true });
+            });
+        const numero = vidas.indexOf(item) + 1;
+        return vidas.length > 1 ? [{ vidaTitulo: `VIDA PASADA ${numero}`, primera: numero === 1 }, ...grupos] : grupos;
+    });
+};
 
 const ordenarPetalo = (historyArray) => {
 

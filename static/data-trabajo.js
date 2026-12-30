@@ -1,0 +1,86 @@
+// Generado a partir del PDF "MÓDULO GÉNESIS® – CONSEGUIR TRABAJO".
+// Apartado con PDF propio (ver src/components/apis/apartados.js); se arma con static/crear-apartado.js.
+// En el PDF las preguntas van del 1 al 60 seguidas; acá cada categoría las numera del 1 al 10.
+const { crearApartado } = require("./crear-apartado");
+
+const trabajo = crearApartado({
+    clave: "trabajo",
+    titulo: "CONSEGUIR TRABAJO",
+    fondo: "fondo-trabajo",
+    categorias: [
+        ["Voluntad y predisposición laboral", [
+            "¿Quiere (nombre del consultante) conseguir trabajo?",
+            "¿Le gusta trabajar?",
+            "¿Tiene voluntad de trabajar?",
+            "¿Está preparado emocionalmente para comenzar a trabajar?",
+            "¿Considera que el trabajo lo dignifica?",
+            "¿Quiere mejorar su vida a través del trabajo?",
+            "¿Está dispuesto a asumir nuevas responsabilidades?",
+            "¿Está dispuesto a salir de su zona de confort?",
+            "¿Existe alguna contradicción interna entre querer y no querer trabajar?",
+            "¿Obtiene algún beneficio secundario al permanecer sin trabajo?",
+        ]],
+        ["Bloqueos emocionales y subconscientes", [
+            "¿Existe algún bloqueo emocional que le dificulte conseguir trabajo?",
+            "¿Existe alguna barrera mental relacionada con la búsqueda laboral?",
+            "¿Existe algún anclaje emocional asociado a experiencias laborales anteriores?",
+            "¿Tiene miedo al fracaso?",
+            "¿Tiene miedo al éxito?",
+            "¿Tiene miedo al rechazo?",
+            "¿Tiene miedo a no estar a la altura de las circunstancias?",
+            "¿Tiene miedo a perder su libertad personal?",
+            "¿Tiene miedo a asumir compromisos laborales?",
+            "¿Existe alguna experiencia traumática asociada al trabajo?",
+        ]],
+        ["Autoestima, confianza y merecimiento", [
+            "¿Se siente capaz de conseguir trabajo?",
+            "¿Confía en sus conocimientos y habilidades?",
+            "¿Reconoce su propio valor profesional?",
+            "¿Considera que merece tener un buen trabajo?",
+            "¿Considera que merece recibir una buena remuneración?",
+            "¿Se compara negativamente con otras personas?",
+            "¿Se siente inferior frente a otros candidatos?",
+            "¿Cree que su edad, experiencia o formación representan un impedimento?",
+            "¿Tiene dificultades para mostrar sus capacidades?",
+            "¿Presenta conductas de autosabotaje durante la búsqueda laboral?",
+        ]],
+        ["Linajes, memorias y mandatos familiares", [
+            "¿Existen antecedentes de desempleo dentro de su árbol genealógico?",
+            "¿Existe alguna identificación emocional con un antepasado que haya sufrido dificultades laborales?",
+            "¿Existe alguna lealtad familiar inconsciente relacionada con el desempleo?",
+            "¿Existe algún mandato familiar asociado a la escasez económica?",
+            "¿Ha aprendido que conseguir trabajo es difícil?",
+            "¿Ha aprendido que trabajar implica sufrimiento y sacrificio?",
+            "¿Siente culpa al imaginarse prosperando más que sus padres?",
+            "¿Existe algún patrón familiar de dependencia económica?",
+            "¿Relaciona el éxito laboral con la pérdida de algún vínculo afectivo?",
+            "¿Existe alguna experiencia de su infancia que condicione su relación con el trabajo?",
+        ]],
+        ["Creencias limitantes y prosperidad", [
+            "¿Cree que no existen oportunidades laborales para él?",
+            "¿Cree que necesita tener contactos para conseguir trabajo?",
+            "¿Cree que nunca conseguirá el trabajo que desea?",
+            "¿Considera que el dinero no fluye hacia él?",
+            "¿Cree que debe sufrir para conseguir dinero?",
+            "¿Cree que no merece prosperar?",
+            "¿Asocia el dinero con emociones negativas?",
+            "¿Siente culpa al recibir dinero?",
+            "¿Se permite imaginar una vida de abundancia económica?",
+            "¿Está dispuesto a recibir nuevas oportunidades laborales?",
+        ]],
+        ["Apertura de caminos y oportunidades", [
+            "¿Tiene claridad acerca del trabajo que desea conseguir?",
+            "¿Reconoce cuáles son sus talentos y capacidades?",
+            "¿Está abierto a oportunidades diferentes de las que había imaginado?",
+            "¿Tiene dificultades para reconocer las oportunidades que se presentan?",
+            "¿Tiene miedo a presentarse a una entrevista laboral?",
+            "¿Tiene dificultades para comunicar sus conocimientos y habilidades?",
+            "¿Está realizando acciones concretas para conseguir trabajo?",
+            "¿Existen circunstancias externas que dificulten su inserción laboral?",
+            "¿Está dispuesto a capacitarse y adquirir nuevos conocimientos?",
+            "¿Está preparado para recibir una propuesta laboral favorable?",
+        ]],
+    ],
+});
+
+module.exports = { trabajo };

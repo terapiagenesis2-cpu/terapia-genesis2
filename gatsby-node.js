@@ -1,8 +1,10 @@
 const fs = require('fs');
 const path = require('path');
 const {petalos,interferencias} = require("./static/data");
-const {fertilidad} = require("./static/data-fertilidad");
-const {dinero} = require("./static/data-dinero");
+const DATOS_APARTADOS = require("./static/data-apartados");
+const {oraciones} = require("./static/data-oraciones");
+const {arbol} = require("./static/data-arbol");
+const {cargas} = require("./static/data-cargas");
 
 exports.createPages = async ({ actions }) => {
     const { createPage } = actions;
@@ -58,6 +60,7 @@ exports.createPages = async ({ actions }) => {
                 title: petalo.title,
                 image: petalo.image,
                 iconCenter: petalo.iconCenter,
+                imagenCentro: petalo.imagenCentro,
                 subPetalos: petalo.subPetalos,
                 noNumber: petalo.noNumbers,
                 titlePage: petalo.titlePage,
@@ -89,6 +92,7 @@ exports.createPages = async ({ actions }) => {
                     fieldText: petalo.fieldText,
                     linkName: petalo.linkName,
                     action: petalo.action,
+                    bloques: petalo.bloques, // oraciones: apertura y cierre
                     tipo: petalo.tipo
                 },
             });
@@ -99,7 +103,7 @@ exports.createPages = async ({ actions }) => {
     });
 
  }
-    // Apartados (fertilidad, dinero): mismo formato que petalos, pero su ruta es el linkName directo (/fertilidad/1/2)
+    // Apartados (fertilidad, dinero, linajes...): mismo formato que petalos, pero su ruta es el linkName directo (/fertilidad/1/2)
     // y el contexto lleva "apartado" para que los templates sepan a qué PDF pertenecen.
     function subPetalosApartado(nodos, apartado) {
         nodos.forEach((petalo) => {
@@ -136,8 +140,10 @@ exports.createPages = async ({ actions }) => {
 
     subPetalos(petalos);
     subPetalosInterferencias(interferencias);
-    subPetalosApartado(fertilidad, "fertilidad");
-    subPetalosApartado(dinero, "dinero");
+    subPetalosInterferencias(oraciones); // mismo formato que interferencias
+    subPetalosInterferencias(arbol);
+    subPetalosInterferencias(cargas);
+    Object.entries(DATOS_APARTADOS).forEach(([apartado, datos]) => subPetalosApartado(datos, apartado));
 
     const createdPagesPath = path.join(__dirname, '../createdPages.json');
     fs.writeFileSync(createdPagesPath, JSON.stringify(createdPages));

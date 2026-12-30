@@ -82,4 +82,40 @@ const cuenta = (history, item) => history.filter(x => x === item).length;
 export const estaRamificando = (history) => cuenta(history, "ramificar") % 2 === 1;
 export const estaEnLegado = (history) => cuenta(history, "correccion") % 2 === 1;
 
+// ── RAMIFICAR ───────────────────────────────────────────────────────
+const buscarPetalo = (lista, linkName) => {
+    for (const p of lista) {
+        if (p.linkName === linkName) return p;
+        const hijo = p.subPetalos && buscarPetalo(p.subPetalos, linkName);
+        if (hijo) return hijo;
+    }
+    return null;
+};
+
+// paso padre en el historial: "/circulo-base/petalo-2/10/1" -> "/circulo-base/petalo-2/10"
+// (la fuente se guarda como "/petalo-2": "/circulo-base/petalo-2/10" -> "/petalo-2")
+const pasoPadre = (link) => link.slice(0, link.lastIndexOf('/')).replace(/^\/circulo-base(\/petalo-\d+)$/, '$1');
+
+// Agrega "ramificar" al historial (se usa desde las ruedas y desde las páginas finales).
+// Abrir: la rama arranca en el padre del paso actual (y en el abuelo si el padre es una opción A/B/C).
+// Si el padre no está justo antes (ej. antes se eligió otra opción del mismo pétalo), se repite detrás
+// del marcador, así esa otra opción no queda dentro de la ramificación.
+// Cerrar, o con menos de 2 pasos, o si lo último no es un paso (ej. recién activada una terapia): al final.
+export const marcarRamificar = (history) => {
+    const actual = history.length >= 2 ? sinTexto(history[history.length - 1]) : "";
+    if (cuenta(history, "ramificar") % 2 === 0 && esLink(actual)) {
+        const padre = pasoPadre(actual);
+        const petaloPadre = buscarPetalo(petalos, padre.replace('/circulo-base/', '').replace(/^\//, ''));
+        const rama = petaloPadre && petaloPadre.title.length === 1 ? [pasoPadre(padre), padre] : [padre];
+        const anteriores = history.slice(-1 - rama.length, -1).map(sinTexto);
+        if (anteriores.join() === rama.join())
+            history.splice(history.length - 1 - rama.length, 0, "ramificar");
+        else
+            history.splice(history.length - 1, 0, "ramificar", ...rama);
+    } else if (history[history.length - 1] !== "ramificar") {
+        history.push("ramificar");
+    }
+    return history;
+};
+
 export default historySave;
