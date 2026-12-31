@@ -11,7 +11,7 @@ import {useState} from "react";
 import fondo from "../images/fondoG5D.jpg";
 
 
-const createdPages = require('../../../createdPages.json');
+const createdPages = require('../../createdPages.json');
 
 const CirculoBase = () => {
     const [showAlert, setShowAlert] = useState(false);

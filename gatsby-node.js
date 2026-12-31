@@ -145,7 +145,7 @@ exports.createPages = async ({ actions }) => {
     subPetalosInterferencias(cargas);
     Object.entries(DATOS_APARTADOS).forEach(([apartado, datos]) => subPetalosApartado(datos, apartado));
 
-    const createdPagesPath = path.join(__dirname, '../createdPages.json');
+    const createdPagesPath = path.join(__dirname, 'createdPages.json');
     fs.writeFileSync(createdPagesPath, JSON.stringify(createdPages));
 }
 

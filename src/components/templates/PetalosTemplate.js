@@ -10,7 +10,7 @@ import historySave, { guardarTextoEnHistorial } from "../navigation/History";
 import { useApartado } from "../../context/ApartadoContext";
 import { APARTADOS } from "../apis/apartados";
 
-const createdPages = require('../../../../createdPages.json');
+const createdPages = require('../../../createdPages.json');
 
 const PetalosTemplate = ({ pageContext }) => {
     const [isTextFieldFocused, setIsTextFieldFocused] = useState(false);
